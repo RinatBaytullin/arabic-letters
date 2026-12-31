@@ -905,6 +905,86 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
   #feedback {height:28px;font-size:14px}
   #prompt {height:55%}
 }
+
+/* Course shortcuts and practice */
+#home {grid-template-rows:auto auto 1fr clamp(44px,7dvh,60px)}
+#tools,.wordActions,.statsActions,.metrics {display:flex;gap:8px}
+#tools button,.wordActions button,.metrics div {flex:1}
+#school #tools button {font-size:clamp(13px,3.8vw,16px);box-shadow:var(--shadow-soft);border-radius:13px}
+#school #reviewBtn {flex:1.45;background:#104c43;color:white}
+#tools .locked {color:#576c67}
+#tools .locked::before {content:'🔒';font-size:11px;margin-right:2px}
+#stats,#vocabulary {height:100%;display:grid;gap:clamp(8px,2dvh,18px)}
+#stats {grid-template-rows:auto auto 1fr auto}
+#statsTitle {font-size:clamp(17px,5vw,22px)}
+.metrics div,.difficult {border-radius:18px;background:var(--card-bg);text-align:center}
+.metrics div {padding:clamp(8px,2dvh,20px) 2px;font-size:14px}
+.metrics strong {display:block;font-size:clamp(24px,5dvh,40px)}
+.difficult {display:flex;flex-direction:column;justify-content:center;gap:10px;padding:10px;min-height:0}
+#hardList {display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:70%}
+#hardList button {font:normal clamp(23px,4.6dvh,36px)/1.4 var(--font-arabic);min-height:0;background:#f2e9d8;border-radius:10px}
+#detail {font-size:14px}
+.statsActions {flex-direction:column}
+.statsActions button,.wordActions button {height:clamp(43px,7dvh,60px)}
+#school #reset {color:#964a36}
+#vocabulary {grid-template-rows:auto 1fr auto}
+#school #wordCard {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,4dvh,40px);background:#fdfbf7;box-shadow:var(--shadow-card);border-radius:26px;min-height:0}
+#whole {font:normal min(23vw,15dvh,110px)/1.5 var(--font-arabic)}
+#parts {display:flex;gap:6px;justify-content:center}
+#parts span {font:normal min(11vw,7.5dvh,52px)/1.5 var(--font-arabic);width:min(15vw,66px);border-radius:12px;background:#efe9da}
+#translation {display:grid;place-items:center;height:40px}
+[aria-pressed=true] #translation {font-size:26px}
+@media(max-height:540px){
+ #stats,.difficult,#vocabulary {gap:5px}
+ .difficult {padding:6px}
+ .metrics div {padding:4px}
+ #hardList {gap:3px}
+ #school #wordCard {gap:8px}
+ #detail {font-size:13px}
+}
+@media(min-width:500px) and (max-height:540px){
+ #home {grid-template-rows:auto 1fr 40px}
+ #tools {grid-column:span 2}
+ #stats {grid-template-columns:1fr 1.4fr;grid-template-rows:40px 1fr auto;column-gap:12px}
+ #stats .bar {grid-column:span 2}
+ .difficult {grid-area:2/2/4/3}
+ .metrics {align-items:center}
+ .metrics div {font-size:12px}
+ #vocabulary {grid-template-columns:1fr 34%;grid-template-rows:1fr 1fr;gap:12px}
+ #vocabulary #wordCard {grid-area:1/1/3/2}
+ #vocabulary .bar,.wordActions {flex-direction:column;gap:5px}
+ #whole {font-size:min(24dvh,100px)}
+ #parts span {font-size:min(12dvh,45px);width:min(9vw,66px)}
+ #vocabulary .bar {grid-area:1/2;justify-content:center}
+ .wordActions {grid-area:2/2;flex-direction:column-reverse}
+ .wordActions button {max-height:65px}
+}
+@media(min-width:500px) and (max-height:300px){
+ #school .lesson .meta small {display:none}
+ #school .lesson .sample b {font-size:19px}
+ #school .lesson .meta strong {font-size:14px}
+ .statsActions button {height:36px;font-size:14px}
+ .statsActions {gap:4px}
+ #hardList button {font-size:20px}
+}
+#hardList:has(button:nth-child(-n+6):last-child) {display:flex;justify-content:center}
+#hardList:has(button:nth-child(-n+6):last-child) button {width:min(14%,60px)}
+#hardList button {display:grid;place-content:center}
+#whole,#parts span {padding-inline:3px}
+
+@media(max-height:460px){
+ #hardList button {font-size:20px;line-height:1}
+ #detail {font-size:12px}
+ .difficult {gap:3px}
+ #hardTitle {font-size:14px}
+}
+@media(max-height:300px){
+ #school #wordCard {gap:4px}
+ #whole {font-size:21dvh}
+ #parts span {font-size:11dvh}
+ #translation {height:28px}
+ #hardList button {font-size:18px}
+}
 </style>
 
 </head>
@@ -914,7 +994,36 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
   <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
   <div class="heading"><h1>Уроки</h1><span id="completed"></span></div>
   <div id="catalog"></div>
-  <div class="hint">Для зачёта нужно 10 верных ответов из 12</div>
+  <div id="tools">
+    <button id="reviewBtn">Повторить <span id="hardCount"></span></button>
+    <button id="wordsBtn">Слова</button>
+    <button id="statsBtn">Прогресс</button>
+  </div>
+</div>
+<div id="stats" hidden>
+  <div class="bar"><button class="leave">‹ Уроки</button><h2 id="statsTitle"></h2></div>
+  <div class="metrics">
+    <div><strong id="learned"></strong>Выучено букв</div>
+    <div><strong id="days"></strong>Дней подряд</div>
+  </div>
+  <div class="difficult">
+    <strong id="hardTitle"></strong>
+    <div id="hardList" dir="rtl"></div>
+    <div id="detail" role="status"></div>
+  </div>
+  <div class="statsActions">
+    <button id="practice" class="primary">Повторить трудные</button>
+    <button id="reset">Начать заново</button>
+  </div>
+</div>
+<div id="vocabulary" hidden>
+  <div class="bar"><button class="leave">‹ Уроки</button><strong>Слова</strong><span id="wordCount"></span></div>
+  <button id="wordCard" aria-pressed="false">
+    <span id="whole" lang="ar" dir="rtl"></span>
+    <span id="parts" lang="ar" dir="rtl"></span>
+    <span id="translation" aria-live="polite"></span>
+  </button>
+  <div class="wordActions"><button id="wordPrev">← Назад</button><button id="wordNext" class="primary">Дальше →</button></div>
 </div>
 <div id="exam" hidden>
   <div class="bar"><button class="leave">‹ Уроки</button><strong id="testTitle"></strong><span id="count"></span></div>
@@ -1044,7 +1153,7 @@ const SIMILAR_GROUPS = [
 
 </script>
 <script>
-function makeQuiz(lesson) {
+
   function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -1055,6 +1164,7 @@ function makeQuiz(lesson) {
   }
 
 
+function makeQuiz(lesson) {
   // Three rounds ensure each target occurs three times, in both directions.
   function rounds(pool) {
     const sequence = [];
@@ -1069,16 +1179,179 @@ function makeQuiz(lesson) {
   const slots = [0,1,2,3];
   const targets = rounds(slots.map(i => lesson * 4 + i));
   const positions = rounds(slots);
-  return targets.map((target, i) => {
+  return targets.map((target, i) => makeQuestion(target, i >= 6, positions[i]));
+}
+
+function makeQuestion(target, reverse, position) {
     const group = SIMILAR_GROUPS.find(g => g.includes(letters[target].letter)) || [];
     const similar = [], others = [];
     letters.forEach(({letter}, index) => {
       if (index !== target) (group.includes(letter) ? similar : others).push(index);
     });
     const options = shuffle([...shuffle(similar), ...shuffle(others)].slice(0,3));
-    options.splice(positions[i],0,target);
-    return {target,reverse:i >= 6,options};
-  });
+    options.splice(position,0,target);
+    return {target,reverse,options};
+}
+
+</script>
+<script>
+function localDay(date) {
+  const d = date ? new Date(date) : new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+
+function touchDay(state, date) {
+  const today = localDay(date);
+  if (state.day === today && state.streak) return;
+  state.streak = state.day === today - 1 ? state.streak + 1 : 1;
+  state.day = today;
+}
+
+function restoreCourse(raw) {
+  let obj = {};
+  if (typeof raw === 'string') {
+    try {
+      obj = JSON.parse(raw) || {};
+    } catch (e) {
+      obj = {};
+    }
+  } else if (raw && typeof raw === 'object') {
+    obj = raw;
+  }
+
+  const last = (typeof obj.last === 'number' && Number.isSafeInteger(obj.last) && obj.last >= 0 && obj.last <= 6) ? obj.last : 0;
+  const word = (typeof obj.word === 'number' && Number.isSafeInteger(obj.word) && obj.word >= 0 && obj.word <= 9) ? obj.word : 0;
+  const turn = (typeof obj.turn === 'number' && Number.isSafeInteger(obj.turn) && obj.turn >= 0) ? obj.turn : 0;
+  const day = (typeof obj.day === 'number' && Number.isSafeInteger(obj.day)) ? obj.day : localDay();
+  const streak = (typeof obj.streak === 'number' && Number.isSafeInteger(obj.streak) && obj.streak >= 0) ? obj.streak : 0;
+
+  const errors = [];
+  const rawErrors = Array.isArray(obj.errors) ? obj.errors : [];
+  for (let i = 0; i < 28; i++) {
+    const val = rawErrors[i];
+    errors.push(typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 ? val : 0);
+  }
+
+  const runs = [];
+  const rawRuns = Array.isArray(obj.runs) ? obj.runs : [];
+  for (let i = 0; i < 28; i++) {
+    const val = rawRuns[i];
+    runs.push(typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 ? val : 0);
+  }
+
+  const due = [];
+  const rawDue = Array.isArray(obj.due) ? obj.due : [];
+  for (let i = 0; i < 28; i++) {
+    const val = rawDue[i];
+    if (typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 && val <= turn + 3) {
+      due.push(errors[i] && runs[i] < 3 ? val : 0);
+    } else {
+      due.push(0);
+    }
+  }
+
+  const best = [];
+  const rawBest = Array.isArray(obj.best) ? obj.best : [];
+  let stopped = false;
+  for (let i = 0; i < 7; i++) {
+    if (stopped) {
+      best.push(null);
+    } else {
+      const val = rawBest[i];
+      if (typeof val === 'number' && Number.isSafeInteger(val) && val >= 0 && val <= 12) {
+        best.push(val);
+        if (val < 10) stopped = true;
+      } else {
+        best.push(null);
+        stopped = true;
+      }
+    }
+  }
+
+  function cleanSession(s, i) {
+    if (!s || typeof s !== 'object') return null;
+
+    const hasOffset = typeof s.offset === 'number' && Number.isSafeInteger(s.offset) && s.offset >= 0 && s.offset <= 3;
+    const hasQuestions = Array.isArray(s.questions);
+    const hasStep = typeof s.step === 'number' && Number.isSafeInteger(s.step) && s.step >= 0 && s.step <= 11;
+
+    if (hasOffset && !hasQuestions && s.step === undefined) {
+      return { offset: s.offset };
+    }
+
+    if (!hasQuestions || !hasStep || s.questions.length !== 12) return null;
+
+    const minTarget = i * 4;
+    const maxTarget = i * 4 + 3;
+    const questions = [];
+
+    for (let k = 0; k < 12; k++) {
+      const q = s.questions[k];
+      if (!q || typeof q !== 'object') return null;
+      if (typeof q.target !== 'number' || !Number.isSafeInteger(q.target) || q.target < minTarget || q.target > maxTarget) return null;
+      if (typeof q.reverse !== 'boolean') return null;
+      if (!Array.isArray(q.options) || q.options.length !== 4) return null;
+
+      const optsSet = new Set();
+      let hasTarget = false;
+      for (let m = 0; m < 4; m++) {
+        const opt = q.options[m];
+        if (typeof opt !== 'number' || !Number.isSafeInteger(opt) || opt < 0 || opt > 27) return null;
+        optsSet.add(opt);
+        if (opt === q.target) hasTarget = true;
+      }
+
+      if (optsSet.size !== 4 || !hasTarget) return null;
+
+      questions.push({
+        target: q.target,
+        reverse: q.reverse,
+        options: Array.from(q.options)
+      });
+    }
+
+    if (!Array.isArray(s.answers)) return null;
+    if (s.answers.length !== s.step && s.answers.length !== s.step + 1) return null;
+
+    for (let a = 0; a < s.answers.length; a++) {
+      const ans = s.answers[a];
+      if (typeof ans !== 'number' || !Number.isSafeInteger(ans) || ans < 0 || ans > 27 || !questions[a].options.includes(ans)) return null;
+    }
+
+    const validSession = {
+      questions: questions,
+      step: s.step,
+      answers: Array.from(s.answers)
+    };
+
+    if (s.practiced === true) validSession.practiced = true;
+    if (hasOffset) {
+      validSession.offset = s.offset;
+    }
+
+    return validSession;
+  }
+
+  const sessions = [];
+  const rawSessions = Array.isArray(obj.sessions) ? obj.sessions : [];
+  for (let i = 0; i < 7; i++) {
+    sessions.push(cleanSession(rawSessions[i], i));
+  }
+
+  return {
+    slot: [0,1,2,3].includes(obj.slot) ? obj.slot : -1,
+    previous: Number.isInteger(obj.previous) ? obj.previous : -1,
+    best: best,
+    errors: errors,
+    runs: runs,
+    sessions: sessions,
+    last: last,
+    word: word,
+    turn: turn,
+    due: due,
+    day: day,
+    streak: streak
+  };
 }
 
 </script>
@@ -1133,6 +1406,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function saveIndex(index) {
+    course.activity();
     try {
       localStorage.setItem(STORAGE_KEY, index.toString());
     } catch (e) {
@@ -1221,6 +1495,7 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   }
   function flipCard() {
+    course.activity();
     const flipped = card.classList.toggle('flipped');
     card.querySelector('.front').ariaHidden = String(flipped);
     card.querySelector('.back').ariaHidden = String(!flipped);
@@ -1279,8 +1554,9 @@ document.addEventListener('DOMContentLoaded', () => {
 const course = (() => {
   const el = id => document.getElementById(id);
   const key = 'arabic.course.v1';
-  const empty = () => ({best: Array(7).fill(null), errors: Array(28).fill(0), sessions: Array(7).fill(null), last: 0});
-  let state = empty();
+  let state = restoreCourse(null);
+  let reviewing = false;
+  let extra = null;
   let current = 0;
   let warningTimer;
   function warn() {
@@ -1289,8 +1565,7 @@ const course = (() => {
     warningTimer = setTimeout(() => el('warning').hidden = true, 4000);
   }
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (saved && saved.best?.length === 7 && saved.sessions?.length === 7 && saved.errors?.length === 28) state = saved;
+    state = restoreCourse(localStorage.getItem(key));
   } catch { warn(); }
 
   function save() {
@@ -1300,7 +1575,7 @@ const course = (() => {
 
   function show(id) {
     el('school').hidden = id === 'study';
-    for (const screen of ['study','home','exam','result']) el(screen).hidden = screen !== id;
+    for (const screen of ['study','home','exam','result','stats','vocabulary']) el(screen).hidden = screen !== id;
   }
 
   const symbols = {
@@ -1309,9 +1584,14 @@ const course = (() => {
     open: '<path d="M9 5l7 7-7 7"/>'
   };
   function home() {
+    extra = null;
+    reviewing = false;
     show('home');
     const first = state.best.findIndex(score => score < 10);
     const done = first < 0 ? 7 : first;
+    el('hardCount').textContent = hard().length || '';
+    el('wordsBtn').classList.toggle('locked',done < 7);
+    el('wordsBtn').title = done < 7 ? 'После седьмого урока' : 'Первые десять слов';
     el('completed').textContent = 'Пройдено ' + done + ' из 7';
     el('catalog').replaceChildren();
     state.best.forEach((best,i) => {
@@ -1329,7 +1609,7 @@ const course = (() => {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbols[status]}</svg>`;
       btn.onclick = () => {
         current = i;
-        if (session?.questions) { save(); question(); }
+        if (session?.questions) { save(); prepare(); }
         else cards(i, session?.offset ?? 0);
       };
       el('catalog').append(btn);
@@ -1337,6 +1617,7 @@ const course = (() => {
   }
 
   function cards(lesson, offset = 0) {
+    if (lesson === null) activity();
     if (lesson !== null) {
       current = lesson;
       saveCard(offset);
@@ -1345,27 +1626,58 @@ const course = (() => {
     el('study').dispatchEvent(new CustomEvent('openCards',{detail:{lesson,offset}}));
   }
   function saveCard(offset) {
+    touchDay(state);
     state.sessions[current] = {offset};
     save();
   }
   function test() {
     state.sessions[current] = {questions:makeQuiz(current), step:0, answers:[]};
     save();
-    question();
+    prepare();
   }
   function label(node,index,arabic) {
     node.lang = arabic ? 'ar' : 'ru';
     node.dir = arabic ? 'rtl' : 'ltr';
     node.textContent = arabic ? letters[index].letter : letters[index].name;
   }
+  const hard = () => state.errors.flatMap((n,i) => n > 0 && state.runs[i] < 3 ? [i] : []);
+  function prepare() {
+    const difficult = hard();
+    const session = state.sessions[current];
+    extra = null;
+    if (reviewing && !difficult.length) return stats(true);
+    const regular = reviewing ? null : session.questions[session.step];
+    if (regular && session.answers.length > session.step) return question();
+    const ready = difficult.filter(i => state.due[i] && state.due[i] <= state.turn)
+      .sort((a,b) => state.due[a] - state.due[b]);
+    let target = ready[0];
+    // Let a scored question through only while the oldest retry can still wait.
+    if (regular && session.practiced && state.due[regular.target] <= state.turn &&
+        state.turn - state.due[target] < 2) target = undefined;
+    if (reviewing && target === undefined) {
+      target = shuffle(difficult.filter(i => !state.due[i] && i !== state.previous))[0];
+    }
+    // Two intervening questions. A due letter may already be the next scored question.
+    if (target === undefined && (reviewing || state.due[regular.target] > state.turn)) {
+      const base = reviewing ? Math.floor(difficult[0]/4)*4 : current*4;
+      const pool = [base,base+1,base+2,base+3].filter(i => !state.due[i] && i !== state.previous);
+      target = shuffle(pool)[0] ?? difficult[0];
+      if (reviewing && difficult.length === 1 && !state.due[difficult[0]]) target = difficult[0];
+    }
+    if (target !== undefined && target !== regular?.target) {
+      const slot = shuffle([0,1,2,3].filter(i => i !== state.slot && (!regular || i !== regular.options.indexOf(regular.target))))[0];
+      extra = {questions:[makeQuestion(target, state.turn % 2 === 1, slot)],step:0,answers:[]};
+    }
+    question();
+  }
   function question() {
     show('exam');
-    const {questions,step,answers} = state.sessions[current];
+    const {questions,step,answers} = extra || state.sessions[current];
     const q = questions[step];
     const selected = answers[step];
     const answered = selected !== undefined;
-    el('testTitle').textContent = 'Урок ' + (current+1);
-    el('count').textContent = (step+1) + ' / 12';
+    el('testTitle').textContent = extra ? 'Повторение' : 'Урок ' + (current+1);
+    el('count').textContent = extra ? (state.errors[q.target] ? Math.min(3,state.runs[q.target])+' / 3' : 'Разминка') : (step+1) + ' / 12';
     el('track').innerHTML = questions.map((item,i) =>
       '<i class="' + (i < answers.length ? answers[i] === item.target ? 'right' : 'wrong' : i === step ? 'now' : '') + '"></i>').join('');
     el('instruction').textContent = q.reverse ? 'Выбери букву' : 'Как называется буква?';
@@ -1381,7 +1693,19 @@ const course = (() => {
       button.onclick = () => {
         if (answers.length !== step) return;
         answers.push(index);
-        if (index !== q.target) state.errors[q.target]++;
+        if (extra && !reviewing) state.sessions[current].practiced = true;
+        touchDay(state);
+        state.turn++;
+        state.slot = q.options.indexOf(q.target);
+        state.previous = q.target;
+        if (index !== q.target) {
+          state.errors[q.target]++;
+          state.runs[q.target] = 0;
+          state.due[q.target] = state.turn + 2;
+        } else {
+          state.runs[q.target]++;
+          state.due[q.target] = 0;
+        }
         save();
         question();
         el('advance').focus({preventScroll:true});
@@ -1398,15 +1722,17 @@ const course = (() => {
       }
     }
     el('advance').disabled = !answered;
-    el('advance').textContent = step === 11 ? 'Результат' : 'Дальше';
+    el('advance').textContent = step === 11 ? 'Результат' : reviewing && !hard().length ? 'Готово' : 'Дальше';
   }
   el('advance').onclick = () => {
+    if (extra) return prepare();
     const session = state.sessions[current];
     if (session.answers.length !== session.step+1) return;
     if (session.step < 11) {
+      delete session.practiced;
       session.step++;
       save();
-      question();
+      prepare();
       el('answers').firstChild.focus({preventScroll:true});
       return;
     }
@@ -1426,17 +1752,89 @@ const course = (() => {
     el('continue').onclick = () => {
       if (!next) return test();
       const session = state.sessions[++current];
-      if (session?.questions) {save(); question();}
+      if (session?.questions) {save(); prepare();}
       else cards(current,session?.offset);
     };
     el('repeat').textContent = next ? 'Повторить тест' : 'Повторить карточки';
     el('repeat').onclick = () => next ? test() : cards(current);
   };
+  function activity() {
+    touchDay(state);
+    save();
+  }
+  function stats(review = false) {
+    reviewing = false;
+    extra = null;
+    show('stats');
+    const list = hard();
+    const known = letters.filter((_,i) => state.best[Math.floor(i/4)] >= 10 && !list.includes(i));
+    el('statsTitle').textContent = review ? 'Повторить трудные' : 'Прогресс';
+    el('learned').textContent = known.length + ' / 28';
+    el('days').textContent = [0,1].includes(localDay()-state.day) ? state.streak : 0;
+    el('hardTitle').textContent = list.length ? 'Трудные буквы · ' + list.length : 'Трудных букв пока нет';
+    el('detail').textContent = list.length ? 'Для каждой буквы нужно 3 верных ответа подряд.' : 'Здесь появятся буквы, в которых были ошибки.';
+    el('hardList').replaceChildren();
+    list.forEach(i => {
+      const b = document.createElement('button');
+      label(b,i,true);
+      b.onclick = () => {
+        el('detail').textContent = letters[i].name + ' · Ошибок ' + state.errors[i] + ' · Подряд ' + state.runs[i] + ' из 3';
+      };
+      el('hardList').append(b);
+    });
+    el('practice').textContent = list.length ? 'Повторить трудные' : 'К урокам';
+    el('practice').onclick = () => {
+      if (!list.length) return home();
+      reviewing = true;
+      prepare();
+    };
+    el('reset').hidden = review;
+  }
+  el('reset').onclick = () => {
+    if (!confirm('Начать заново? Все результаты, ошибки и серия занятий на этом устройстве будут удалены.')) return;
+    state = restoreCourse(null);
+    current = 0;
+    try {
+      localStorage.removeItem(key);
+      localStorage.removeItem('arabic_alphabet_card_index');
+    } catch { warn(); }
+    home();
+  };
+  el('statsBtn').onclick = () => stats();
+  el('reviewBtn').onclick = () => stats(true);
+  function word(delta) {
+    if (!state.best.every(score => score >= 10)) {
+      alert('Пройди все семь уроков, чтобы открыть первые десять слов.');
+      return;
+    }
+    show('vocabulary');
+    state.word = (state.word + delta + words.length) % words.length;
+    const entry = words[state.word];
+    el('wordCount').textContent = (state.word+1) + ' / 10';
+    el('whole').textContent = entry.word;
+    el('parts').replaceChildren(...Array.from(entry.word, char => {
+      const part = document.createElement('span');
+      part.textContent = char;
+      return part;
+    }));
+    el('translation').textContent = 'Показать перевод';
+    el('wordCard').setAttribute('aria-pressed','false');
+    activity();
+  }
+  el('wordCard').onclick = () => {
+    const reveal = el('wordCard').getAttribute('aria-pressed') === 'false';
+    el('translation').textContent = reveal ? words[state.word].translation : 'Показать перевод';
+    el('wordCard').setAttribute('aria-pressed',String(reveal));
+    activity();
+  };
+  el('wordsBtn').onclick = () => word(0);
+  el('wordNext').onclick = () => word(1);
+  el('wordPrev').onclick = () => word(-1);
   document.querySelectorAll('.leave').forEach(button => button.onclick = home);
   el('alphabetBtn').onclick = () => cards(null);
   el('home').querySelector('.brand').prepend(el('study').querySelector('header > svg').cloneNode(true));
   home();
-  return {test,saveCard};
+  return {test,saveCard,activity};
 })();
 
 </script>

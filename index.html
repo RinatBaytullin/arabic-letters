@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6f1e6">
 <title>Алиф и друзья</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="school.css">
+<link rel="stylesheet" href="school.css?v=3">
 </head>
 <body>
 <main id="school">
@@ -14,7 +14,36 @@
   <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
   <div class="heading"><h1>Уроки</h1><span id="completed"></span></div>
   <div id="catalog"></div>
-  <div class="hint">Для зачёта нужно 10 верных ответов из 12</div>
+  <div id="tools">
+    <button id="reviewBtn">Повторить <span id="hardCount"></span></button>
+    <button id="wordsBtn">Слова</button>
+    <button id="statsBtn">Прогресс</button>
+  </div>
+</div>
+<div id="stats" hidden>
+  <div class="bar"><button class="leave">‹ Уроки</button><h2 id="statsTitle"></h2></div>
+  <div class="metrics">
+    <div><strong id="learned"></strong>Выучено букв</div>
+    <div><strong id="days"></strong>Дней подряд</div>
+  </div>
+  <div class="difficult">
+    <strong id="hardTitle"></strong>
+    <div id="hardList" dir="rtl"></div>
+    <div id="detail" role="status"></div>
+  </div>
+  <div class="statsActions">
+    <button id="practice" class="primary">Повторить трудные</button>
+    <button id="reset">Начать заново</button>
+  </div>
+</div>
+<div id="vocabulary" hidden>
+  <div class="bar"><button class="leave">‹ Уроки</button><strong>Слова</strong><span id="wordCount"></span></div>
+  <button id="wordCard" aria-pressed="false">
+    <span id="whole" lang="ar" dir="rtl"></span>
+    <span id="parts" lang="ar" dir="rtl"></span>
+    <span id="translation" aria-live="polite"></span>
+  </button>
+  <div class="wordActions"><button id="wordPrev">← Назад</button><button id="wordNext" class="primary">Дальше →</button></div>
 </div>
 <div id="exam" hidden>
   <div class="bar"><button class="leave">‹ Уроки</button><strong id="testTitle"></strong><span id="count"></span></div>
@@ -85,7 +114,8 @@
 <p>На главной странице кнопка «Алфавит» открывает все буквы для свободного изучения.</p>
 </dialog>
 <script src="data.js?v=2"></script>
-<script src="quiz.js"></script>
-<script src="app.js?v=2"></script>
-<script src="school.js"></script>
+<script src="quiz.js?v=3"></script>
+<script src="progress.js"></script>
+<script src="app.js?v=3"></script>
+<script src="school.js?v=3"></script>
 </body></html>

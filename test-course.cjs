@@ -28,6 +28,11 @@ const answer=async good=>p.evaluate(good=>{
 },good);
 async function finish(score,start=0){
  for(let k=start;k<12;k++){
+  for(let n=0;await p.textContent('#testTitle')==='Повторение';n++){
+   assert.ok(n<5);
+   await answer(true);
+   await p.evaluate(()=>document.querySelector('#advance').click());
+  }
   assert.equal(await p.getAttribute('#prompt','lang'),k<6?'ar':'ru');
   await answer(k-start<score);
   if(k===6&&score===9)await shot('reverse');

@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function saveIndex(index) {
+    course.activity();
     try {
       localStorage.setItem(STORAGE_KEY, index.toString());
     } catch (e) {
@@ -136,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   }
   function flipCard() {
+    course.activity();
     const flipped = card.classList.toggle('flipped');
     card.querySelector('.front').ariaHidden = String(flipped);
     card.querySelector('.back').ariaHidden = String(!flipped);

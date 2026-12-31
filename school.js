@@ -1,8 +1,9 @@
 const course = (() => {
   const el = id => document.getElementById(id);
   const key = 'arabic.course.v1';
-  const empty = () => ({best: Array(7).fill(null), errors: Array(28).fill(0), sessions: Array(7).fill(null), last: 0});
-  let state = empty();
+  let state = restoreCourse(null);
+  let reviewing = false;
+  let extra = null;
   let current = 0;
   let warningTimer;
   function warn() {
@@ -11,8 +12,7 @@ const course = (() => {
     warningTimer = setTimeout(() => el('warning').hidden = true, 4000);
   }
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (saved && saved.best?.length === 7 && saved.sessions?.length === 7 && saved.errors?.length === 28) state = saved;
+    state = restoreCourse(localStorage.getItem(key));
   } catch { warn(); }
 
   function save() {
@@ -22,7 +22,7 @@ const course = (() => {
 
   function show(id) {
     el('school').hidden = id === 'study';
-    for (const screen of ['study','home','exam','result']) el(screen).hidden = screen !== id;
+    for (const screen of ['study','home','exam','result','stats','vocabulary']) el(screen).hidden = screen !== id;
   }
 
   const symbols = {
@@ -31,9 +31,14 @@ const course = (() => {
     open: '<path d="M9 5l7 7-7 7"/>'
   };
   function home() {
+    extra = null;
+    reviewing = false;
     show('home');
     const first = state.best.findIndex(score => score < 10);
     const done = first < 0 ? 7 : first;
+    el('hardCount').textContent = hard().length || '';
+    el('wordsBtn').classList.toggle('locked',done < 7);
+    el('wordsBtn').title = done < 7 ? 'После седьмого урока' : 'Первые десять слов';
     el('completed').textContent = 'Пройдено ' + done + ' из 7';
     el('catalog').replaceChildren();
     state.best.forEach((best,i) => {
@@ -51,7 +56,7 @@ const course = (() => {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbols[status]}</svg>`;
       btn.onclick = () => {
         current = i;
-        if (session?.questions) { save(); question(); }
+        if (session?.questions) { save(); prepare(); }
         else cards(i, session?.offset ?? 0);
       };
       el('catalog').append(btn);
@@ -59,6 +64,7 @@ const course = (() => {
   }
 
   function cards(lesson, offset = 0) {
+    if (lesson === null) activity();
     if (lesson !== null) {
       current = lesson;
       saveCard(offset);
@@ -67,27 +73,58 @@ const course = (() => {
     el('study').dispatchEvent(new CustomEvent('openCards',{detail:{lesson,offset}}));
   }
   function saveCard(offset) {
+    touchDay(state);
     state.sessions[current] = {offset};
     save();
   }
   function test() {
     state.sessions[current] = {questions:makeQuiz(current), step:0, answers:[]};
     save();
-    question();
+    prepare();
   }
   function label(node,index,arabic) {
     node.lang = arabic ? 'ar' : 'ru';
     node.dir = arabic ? 'rtl' : 'ltr';
     node.textContent = arabic ? letters[index].letter : letters[index].name;
   }
+  const hard = () => state.errors.flatMap((n,i) => n > 0 && state.runs[i] < 3 ? [i] : []);
+  function prepare() {
+    const difficult = hard();
+    const session = state.sessions[current];
+    extra = null;
+    if (reviewing && !difficult.length) return stats(true);
+    const regular = reviewing ? null : session.questions[session.step];
+    if (regular && session.answers.length > session.step) return question();
+    const ready = difficult.filter(i => state.due[i] && state.due[i] <= state.turn)
+      .sort((a,b) => state.due[a] - state.due[b]);
+    let target = ready[0];
+    // Let a scored question through only while the oldest retry can still wait.
+    if (regular && session.practiced && state.due[regular.target] <= state.turn &&
+        state.turn - state.due[target] < 2) target = undefined;
+    if (reviewing && target === undefined) {
+      target = shuffle(difficult.filter(i => !state.due[i] && i !== state.previous))[0];
+    }
+    // Two intervening questions. A due letter may already be the next scored question.
+    if (target === undefined && (reviewing || state.due[regular.target] > state.turn)) {
+      const base = reviewing ? Math.floor(difficult[0]/4)*4 : current*4;
+      const pool = [base,base+1,base+2,base+3].filter(i => !state.due[i] && i !== state.previous);
+      target = shuffle(pool)[0] ?? difficult[0];
+      if (reviewing && difficult.length === 1 && !state.due[difficult[0]]) target = difficult[0];
+    }
+    if (target !== undefined && target !== regular?.target) {
+      const slot = shuffle([0,1,2,3].filter(i => i !== state.slot && (!regular || i !== regular.options.indexOf(regular.target))))[0];
+      extra = {questions:[makeQuestion(target, state.turn % 2 === 1, slot)],step:0,answers:[]};
+    }
+    question();
+  }
   function question() {
     show('exam');
-    const {questions,step,answers} = state.sessions[current];
+    const {questions,step,answers} = extra || state.sessions[current];
     const q = questions[step];
     const selected = answers[step];
     const answered = selected !== undefined;
-    el('testTitle').textContent = 'Урок ' + (current+1);
-    el('count').textContent = (step+1) + ' / 12';
+    el('testTitle').textContent = extra ? 'Повторение' : 'Урок ' + (current+1);
+    el('count').textContent = extra ? (state.errors[q.target] ? Math.min(3,state.runs[q.target])+' / 3' : 'Разминка') : (step+1) + ' / 12';
     el('track').innerHTML = questions.map((item,i) =>
       '<i class="' + (i < answers.length ? answers[i] === item.target ? 'right' : 'wrong' : i === step ? 'now' : '') + '"></i>').join('');
     el('instruction').textContent = q.reverse ? 'Выбери букву' : 'Как называется буква?';
@@ -103,7 +140,19 @@ const course = (() => {
       button.onclick = () => {
         if (answers.length !== step) return;
         answers.push(index);
-        if (index !== q.target) state.errors[q.target]++;
+        if (extra && !reviewing) state.sessions[current].practiced = true;
+        touchDay(state);
+        state.turn++;
+        state.slot = q.options.indexOf(q.target);
+        state.previous = q.target;
+        if (index !== q.target) {
+          state.errors[q.target]++;
+          state.runs[q.target] = 0;
+          state.due[q.target] = state.turn + 2;
+        } else {
+          state.runs[q.target]++;
+          state.due[q.target] = 0;
+        }
         save();
         question();
         el('advance').focus({preventScroll:true});
@@ -120,15 +169,17 @@ const course = (() => {
       }
     }
     el('advance').disabled = !answered;
-    el('advance').textContent = step === 11 ? 'Результат' : 'Дальше';
+    el('advance').textContent = step === 11 ? 'Результат' : reviewing && !hard().length ? 'Готово' : 'Дальше';
   }
   el('advance').onclick = () => {
+    if (extra) return prepare();
     const session = state.sessions[current];
     if (session.answers.length !== session.step+1) return;
     if (session.step < 11) {
+      delete session.practiced;
       session.step++;
       save();
-      question();
+      prepare();
       el('answers').firstChild.focus({preventScroll:true});
       return;
     }
@@ -148,15 +199,87 @@ const course = (() => {
     el('continue').onclick = () => {
       if (!next) return test();
       const session = state.sessions[++current];
-      if (session?.questions) {save(); question();}
+      if (session?.questions) {save(); prepare();}
       else cards(current,session?.offset);
     };
     el('repeat').textContent = next ? 'Повторить тест' : 'Повторить карточки';
     el('repeat').onclick = () => next ? test() : cards(current);
   };
+  function activity() {
+    touchDay(state);
+    save();
+  }
+  function stats(review = false) {
+    reviewing = false;
+    extra = null;
+    show('stats');
+    const list = hard();
+    const known = letters.filter((_,i) => state.best[Math.floor(i/4)] >= 10 && !list.includes(i));
+    el('statsTitle').textContent = review ? 'Повторить трудные' : 'Прогресс';
+    el('learned').textContent = known.length + ' / 28';
+    el('days').textContent = [0,1].includes(localDay()-state.day) ? state.streak : 0;
+    el('hardTitle').textContent = list.length ? 'Трудные буквы · ' + list.length : 'Трудных букв пока нет';
+    el('detail').textContent = list.length ? 'Для каждой буквы нужно 3 верных ответа подряд.' : 'Здесь появятся буквы, в которых были ошибки.';
+    el('hardList').replaceChildren();
+    list.forEach(i => {
+      const b = document.createElement('button');
+      label(b,i,true);
+      b.onclick = () => {
+        el('detail').textContent = letters[i].name + ' · Ошибок ' + state.errors[i] + ' · Подряд ' + state.runs[i] + ' из 3';
+      };
+      el('hardList').append(b);
+    });
+    el('practice').textContent = list.length ? 'Повторить трудные' : 'К урокам';
+    el('practice').onclick = () => {
+      if (!list.length) return home();
+      reviewing = true;
+      prepare();
+    };
+    el('reset').hidden = review;
+  }
+  el('reset').onclick = () => {
+    if (!confirm('Начать заново? Все результаты, ошибки и серия занятий на этом устройстве будут удалены.')) return;
+    state = restoreCourse(null);
+    current = 0;
+    try {
+      localStorage.removeItem(key);
+      localStorage.removeItem('arabic_alphabet_card_index');
+    } catch { warn(); }
+    home();
+  };
+  el('statsBtn').onclick = () => stats();
+  el('reviewBtn').onclick = () => stats(true);
+  function word(delta) {
+    if (!state.best.every(score => score >= 10)) {
+      alert('Пройди все семь уроков, чтобы открыть первые десять слов.');
+      return;
+    }
+    show('vocabulary');
+    state.word = (state.word + delta + words.length) % words.length;
+    const entry = words[state.word];
+    el('wordCount').textContent = (state.word+1) + ' / 10';
+    el('whole').textContent = entry.word;
+    el('parts').replaceChildren(...Array.from(entry.word, char => {
+      const part = document.createElement('span');
+      part.textContent = char;
+      return part;
+    }));
+    el('translation').textContent = 'Показать перевод';
+    el('wordCard').setAttribute('aria-pressed','false');
+    activity();
+  }
+  el('wordCard').onclick = () => {
+    const reveal = el('wordCard').getAttribute('aria-pressed') === 'false';
+    el('translation').textContent = reveal ? words[state.word].translation : 'Показать перевод';
+    el('wordCard').setAttribute('aria-pressed',String(reveal));
+    activity();
+  };
+  el('wordsBtn').onclick = () => word(0);
+  el('wordNext').onclick = () => word(1);
+  el('wordPrev').onclick = () => word(-1);
   document.querySelectorAll('.leave').forEach(button => button.onclick = home);
   el('alphabetBtn').onclick = () => cards(null);
   el('home').querySelector('.brand').prepend(el('study').querySelector('header > svg').cloneNode(true));
   home();
-  return {test,saveCard};
+  return {test,saveCard,activity};
 })();
