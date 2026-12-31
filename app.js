@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const total = letters.length;
 
   let currentIndex = loadIndex();
-  let isSwiping = false;
+  let touchId = null;
   let touchStartX = 0;
   let touchStartY = 0;
 
@@ -112,36 +112,36 @@ document.addEventListener('DOMContentLoaded', () => {
     saveIndex(currentIndex);
     render();
   }
-  card.addEventListener('click', () => {
-    if (isSwiping) {
-      isSwiping = false;
-      return;
-    }
+  function flipCard() {
     const flipped = card.classList.toggle('flipped');
     card.querySelector('.front').ariaHidden = String(flipped);
     card.querySelector('.back').ariaHidden = String(!flipped);
-  });
-  card.addEventListener('touchstart', (e) => {
-    isSwiping = false;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
+  }
+
+  card.addEventListener('click', flipCard);
+  card.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    touchId = e.touches.length === 1 ? t.identifier : null;
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
   }, { passive: true });
 
-  card.addEventListener('touchend', (e) => {
-    const touchEndX = e.changedTouches[0].clientX;
-    const touchEndY = e.changedTouches[0].clientY;
-    const deltaX = touchEndX - touchStartX;
-    const deltaY = touchEndY - touchStartY;
-
-    if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
-      isSwiping = true;
-      if (deltaX < 0) {
-        navigate(1);  // Свайп влево -> вперед
-      } else {
-        navigate(-1); // Свайп вправо -> назад
-      }
+  card.addEventListener('touchcancel', () => { touchId = null; });
+  card.addEventListener('touchend', e => {
+    const t = e.changedTouches[0];
+    if (touchId !== t.identifier || e.touches.length) return;
+    touchId = null;
+    // Process taps directly, including the first tap after a fast swipe.
+    // Cancel the synthetic click so one tap cannot flip the card twice.
+    if (e.cancelable) e.preventDefault();
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      navigate(dx < 0 ? 1 : -1);
+    } else if (e.cancelable && Math.hypot(dx, dy) < 14) {
+      flipCard();
     }
-  });
+  }, { passive: false });
   prevBtn.addEventListener('click', () => navigate(-1));
   nextBtn.addEventListener('click', () => navigate(1));
   gridBtn.addEventListener('click', () => alphabetDialog.showModal());
