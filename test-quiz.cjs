@@ -67,6 +67,8 @@ for (let lesson = 0; lesson <= 6; lesson++) {
       assert.ok(Array.isArray(options), `Question ${i} options must be an array`);
       assert.strictEqual(options.length, 4, `Question ${i} options length must be 4`);
       assert.strictEqual(new Set(options).size, 4, `Question ${i} options must contain 4 unique indices`);
+      const displayed = options.map(j => letters[j][reverse ? 'letter' : 'name'].normalize('NFC').trim());
+      assert.equal(new Set(displayed).size, 4, 'Duplicate visible answers');
 
       const group = ['بتثني','جحخ','دذ','رز','سش','صض','طظ','عغ','فق'].find(g=>g.includes(letters[target].letter));
       if (group) assert.equal(options.filter(j=>group.includes(letters[j].letter)).length,Math.min(4,group.length));

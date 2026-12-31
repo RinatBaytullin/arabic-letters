@@ -1787,6 +1787,7 @@ const course = (() => {
   let reviewing = false;
   let extra = null;
   let current = 0;
+  let lastSaved = null;
   let warningTimer;
   function warn() {
     el('warning').hidden = false;
@@ -1794,13 +1795,38 @@ const course = (() => {
     warningTimer = setTimeout(() => el('warning').hidden = true, 4000);
   }
   try {
-    state = restoreCourse(localStorage.getItem(key));
+    lastSaved = localStorage.getItem(key);
+    state = restoreCourse(lastSaved);
   } catch { warn(); }
 
   function save() {
     state.last = current;
-    try { localStorage.setItem(key, JSON.stringify(state)); } catch { warn(); }
+    try {
+      const raw = JSON.stringify(state);
+      localStorage.setItem(key, raw);
+      lastSaved = raw;
+    } catch { warn(); }
   }
+
+  // A suspended tab may have missed storage events while another tab was studying.
+  function syncProgress() {
+    let raw;
+    try { raw = localStorage.getItem(key); } catch { return; }
+    if (raw === lastSaved) return;
+    lastSaved = raw;
+    state = restoreCourse(raw);
+    current = state.last;
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    home();
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === key || e.key === null) syncProgress();
+  });
+  window.addEventListener('pageshow', syncProgress);
+  window.addEventListener('focus', syncProgress);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncProgress();
+  });
 
   function show(id) {
     el('school').hidden = id === 'study';
@@ -1913,7 +1939,11 @@ const course = (() => {
     label(el('prompt'),q.target,!q.reverse);
     el('feedback').replaceChildren();
     el('answers').replaceChildren();
-    q.options.forEach(index => {
+    el('answers').dir = q.reverse ? 'rtl' : 'ltr';
+    // Keep the intended physical answer position when the grid changes direction.
+    const [a,b,c,d] = q.options;
+    const choices = q.reverse ? [b,a,d,c] : q.options;
+    choices.forEach(index => {
       const button = document.createElement('button');
       label(button,index,q.reverse);
       button.disabled = answered;
@@ -1991,6 +2021,18 @@ const course = (() => {
     touchDay(state);
     save();
   }
+  let midnightTimer;
+  function refreshDays() {
+    clearTimeout(midnightTimer);
+    if (el('stats').hidden) return;
+    const now = new Date();
+    el('days').textContent = [0,1].includes(localDay(now)-state.day) ? state.streak : 0;
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+    midnightTimer = setTimeout(refreshDays, midnight - now + 100);
+  }
+  window.addEventListener('focus', refreshDays);
+  window.addEventListener('pageshow', refreshDays);
+  document.addEventListener('visibilitychange', refreshDays);
   function stats(review = false) {
     reviewing = false;
     extra = null;
@@ -1999,7 +2041,7 @@ const course = (() => {
     const known = letters.filter((_,i) => state.best[Math.floor(i/4)] >= 10 && !list.includes(i));
     el('statsTitle').textContent = review ? 'Повторить трудные' : 'Прогресс';
     el('learned').textContent = known.length + ' / 28';
-    el('days').textContent = [0,1].includes(localDay()-state.day) ? state.streak : 0;
+    refreshDays();
     el('hardTitle').textContent = list.length ? 'Трудные буквы · ' + list.length : 'Трудных букв пока нет';
     el('detail').textContent = list.length ? 'Для каждой буквы нужно 3 верных ответа подряд.' : 'Здесь появятся буквы, в которых были ошибки.';
     el('hardList').replaceChildren();
@@ -2025,6 +2067,7 @@ const course = (() => {
     current = 0;
     try {
       localStorage.removeItem(key);
+      lastSaved = null;
       localStorage.removeItem('arabic_alphabet_card_index');
     } catch { warn(); }
     home();
