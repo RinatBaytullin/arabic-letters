@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e6">
+<title>Арабский с букв</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 48 48" aria-hidden="true">
+<rect width="48" height="48" rx="15" fill="#115447"/>
+<path fill="#ffdb8d" d="M24 5Q25 12 31 13Q25 14 24 21Q23 14 17 13Q23 12 24 5"/>
+<path fill="ivory" d="M10 17Q18 17 23 23V36Q17 31 10 31ZM38 17Q30 17 25 23V36Q31 31 38 31Z"/>
+<path fill="none" stroke="#ffdb8d" stroke-width="1.5" d="M7 21V34Q17 34 24 39Q31 34 41 34V21"/>
+</svg>
+<strong>Арабский с букв</strong>
+<button id="helpBtn" aria-label="Как заниматься">?</button>
+</header>
+<section>
+<div class="row"><h1>Карточки букв</h1><span id="counter" aria-live="polite"></span></div>
+<div id="meter" aria-hidden="true"></div>
+</section>
+<button id="card">
+<span class="front">
+<img class="land" src="oasis.svg" alt="" draggable="false">
+<span id="glyph" lang="ar" dir="rtl"></span>
+<span class="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></svg>Перевернуть</span>
+</span>
+<span class="back">
+<span id="nameLabel"></span>
+<span id="forms"></span>
+<span id="note"></span>
+<span class="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></svg>Перевернуть</span>
+</span>
+</button>
+<nav>
+<button id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Назад</button>
+<button id="gridBtn" aria-label="Все буквы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
+<button id="next">Дальше<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</nav>
+</main>
+<dialog id="alphabet" aria-label="Все буквы"><header><h2>Все буквы</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header><div id="grid" dir="rtl"></div></dialog>
+<dialog id="help" aria-label="Как заниматься"><header><h2>Как заниматься</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header>
+<p>Посмотрите на букву и попробуйте назвать её. Нажмите на карточку, чтобы проверить себя.</p>
+<p>На обороте видно, как буква соединяется с соседними. Арабский текст читают справа налево.</p>
+<p>Листайте влево и вправо или пользуйтесь стрелками. Кнопка с четырьмя квадратами открывает весь алфавит.</p>
+</dialog>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>

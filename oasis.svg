@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 205">
+<defs>
+<linearGradient id="sand" x2=".95" y2=".25"><stop stop-color="#f8d69a"/><stop offset="1" stop-color="#d39652"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffedc8" stop-opacity="0"/><stop offset="1" stop-color="#ffe4ae"/></linearGradient>
+<path id="leaf" d="M0 0Q24-35 60-10Q48-13 43-12L37-19 39-12 30-12 25-16 27-11Q14-11 0 0"/>
+<g id="tree"><path d="M-19 108Q2 54 0 0Q9 55-6 109Z"/>
+<use href="#leaf" transform="rotate(-148) scale(1)"/><use href="#leaf" transform="rotate(-110) scale(0.8)"/><use href="#leaf" transform="rotate(-70) scale(1)"/><use href="#leaf" transform="rotate(-25) scale(0.8)"/><use href="#leaf" transform="rotate(10) scale(1)"/><use href="#leaf" transform="rotate(46) scale(0.8)"/><use href="#leaf" transform="rotate(93) scale(1)"/><use href="#leaf" transform="rotate(145) scale(0.8)"/><use href="#leaf" transform="rotate(185) scale(1)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H500V205H0Z"/>
+<circle cx="378" cy="73" r="39" fill="#ffcf77"/>
+<path stroke="#b37c40" stroke-width="2" fill="none" stroke-linecap="round" d="M258 51q8-1 13 6 3-9 12-10m8-14q6 0 10 5 3-7 9-7m-6 38q6-1 10 4 2-6 8-7"/>
+<path fill="#f3d9ae" d="M0 60Q85 63 182 117L307 90 348 101 432 78 500 41V205H0Z"/>
+<path fill="#eac289" d="M0 77C131 110 169 78 254 110S448 116 500 88V205H0Z"/>
+<path fill="#ffdfa1" d="M0 144C171 191 302 74 500 92V205H0Z"/>
+<path fill="url(#sand)" d="M500 92C392 80 325 159 0 161V205H500Z"/>
+<path fill="#ce9152" d="M0 101Q110 103 300 180L0 205Z"/>
+<g fill="#367365"><use href="#tree" transform="translate(48 59) rotate(5) scale(.93)"/><use href="#tree" transform="translate(88 98) rotate(20) scale(.56)"/></g>
+<path fill="#619486" d="M500 122Q405 122 292 205H500Z"/>
+<path fill="#236257" d="M0 130C127 137 172 202 358 205H0Z"/>
+<path fill="#104c43" d="M500 149C410 150 361 195 237 205H500ZM0 164Q90 168 144 205H0Z"/>
+<use href="#tree" fill="#104c43" transform="translate(464 112) rotate(-23) scale(.55)"/>
+</svg>
