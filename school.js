@@ -22,7 +22,7 @@ const course = (() => {
 
   function show(id) {
     el('school').hidden = id === 'study';
-    for (const screen of ['study','home','exam','result','stats','vocabulary']) el(screen).hidden = screen !== id;
+    for (const screen of ['study','home','exam','result','stats','vocabulary','builder']) el(screen).hidden = screen !== id;
   }
 
   const symbols = {
@@ -275,6 +275,16 @@ const course = (() => {
     activity();
   };
   el('wordsBtn').onclick = () => word(0);
+  const startGame = createWordGame(el, round => {
+    state.round = round;
+    activity();
+  });
+  el('startGame').onclick = () => {
+    if (!state.best.every(score => score >= 10)) return;
+    show('builder');
+    startGame(state.word, state.round);
+  };
+  el('toWords').onclick = () => word(0);
   el('wordNext').onclick = () => word(1);
   el('wordPrev').onclick = () => word(-1);
   document.querySelectorAll('.leave').forEach(button => button.onclick = home);

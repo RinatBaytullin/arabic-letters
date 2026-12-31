@@ -142,6 +142,10 @@ function restoreCourse(raw) {
   }
 
   return {
+    round: obj.round && Number.isInteger(obj.round.start) && Number.isInteger(obj.round.step) &&
+      obj.round.start >= 0 && obj.round.start < 10 && obj.round.step >= 0 && obj.round.step < 10 &&
+      Number.isInteger(obj.round.filled) && obj.round.filled >= 0 && obj.round.filled <= 5
+      ? {start:obj.round.start, step:obj.round.step, filled:obj.round.filled} : null,
     slot: [0,1,2,3].includes(obj.slot) ? obj.slot : -1,
     previous: Number.isInteger(obj.previous) ? obj.previous : -1,
     best: best,

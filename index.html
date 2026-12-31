@@ -7,8 +7,22 @@
 <title>Алиф и друзья</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="school.css?v=3">
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+  <symbol id="pic0" viewBox="0 0 100 100"><path fill="#d48642" d="M16 91V40a34 34 0 0 1 68 0v51Z"/><path fill="#126154" d="M24 91V41a26 26 0 0 1 52 0v50Z"/><path d="M34 84V40a16 16 0 0 1 32 0v44ZM50 24v60" fill="none" stroke="#429784" stroke-width="3"/><circle cx="61" cy="58" r="5" fill="#ffcd5d"/><path d="M12 92H88" stroke="#ae632d" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="pic1" viewBox="0 0 100 100"><path fill="#edac53" d="M17 43L50 12 83 43V89H17Z"/><path stroke="#146554" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M9 49L50 11 91 49"/><path fill="#fff6d9" d="M26 50H44V68H26Z"/><path d="M55 89V60a9 9 0 0 1 18 0v29" fill="#246756"/></symbol>
+  <symbol id="pic2" viewBox="0 0 100 100"><path d="M6 22Q29 19 50 31Q71 19 94 22V81Q72 78 50 90Q28 78 6 81Z" fill="#126154"/><path fill="#fdc357" d="M12 14Q33 10 50 23Q68 10 88 14V73Q69 69 50 82Q31 69 12 73Z"/><path d="M50 24V80M19 30L41 35M19 42L41 47M59 35L81 30M59 47L81 42" stroke="#fff2bf" stroke-width="4"/></symbol>
+  <symbol id="pic3" viewBox="0 0 100 100"><g transform="rotate(42 50 50)"><rect x="37" y="2" width="26" height="73" rx="8" fill="#14735d"/><path d="M37 70H63L50 97Z" fill="#efb044"/><path d="M37 24H63M43 13H29V41" fill="none" stroke="#f8c861" stroke-width="5"/><path d="M46 88H54L50 97Z" fill="#135047"/></g></symbol>
+  <symbol id="pic4" viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="#f5b842" stroke="#f5b842" stroke-width="3"/>
+    <path d="M50 20 L50 10 M50 90 L50 80 M20 50 L10 50 M90 50 L80 50 M29 29 L22 22 M71 71 L78 78 M29 71 L22 78 M71 29 L78 22" stroke="#f5b842" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="pic5" viewBox="0 0 100 100"><path d="M66 9A42 42 0 1 0 91 66A35 35 0 0 1 66 9" fill="#f3b039"/><path fill="#187562" d="M74 14Q76 30 91 33Q76 35 74 52Q71 35 56 33Q71 30 74 14"/></symbol>
+  <symbol id="pic6" viewBox="0 0 100 100"><path d="M50 6C36 27 17 45 17 62a33 33 0 0 0 66 0C83 45 64 27 50 6" fill="#369ab7"/><path d="M31 59Q29 73 43 79" fill="none" stroke="#9fe7f3" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="pic7" viewBox="0 0 100 100"><rect x="5" y="35" rx="26" width="90" height="47" fill="#bb6733"/><rect x="5" y="25" rx="25" width="90" height="46" fill="#edab51"/><path d="M28 31l9 15M47 29l9 15M66 30l9 15" stroke="#fff0b0" stroke-linecap="round" stroke-width="7"/></symbol>
+  <symbol id="pic8" viewBox="0 0 100 100"><path d="M22 55C21 31 43 29 50 12C57 29 79 31 78 55Z" fill="#157560"/><path d="M8 90V33h10v22h64V33h10v57Z" fill="#ecac4d"/><path d="M5 33L13 14 21 33ZM79 33L87 14 95 33ZM39 90V74Q50 54 61 74V90Z" fill="#125247"/><path d="M24 69H31V80H24ZM69 69H76V80H69Z" fill="#fff3cd"/></symbol>
+  <symbol id="pic9" viewBox="0 0 100 100"><path d="M50 28V4H77L70 12 77 19H53V28" fill="#d96d43"/><path d="M6 43H94V92H6Z" fill="#f5b842"/><path d="M27 92V42L50 20 73 42V92" fill="#e2923a"/><path d="M21 45L50 20 79 45M43 92V72H57V92" stroke="#10614e" stroke-width="7" fill="#10614e"/><circle cx="50" cy="48" r="11" fill="ivory"/><path d="M50 41V49L56 52" stroke="#105145" stroke-width="3" fill="none"/><path d="M12 56H21V72H12ZM79 56H88V72H79Z" fill="white"/></symbol>
+</defs></svg>
 <main id="school">
 <div id="home">
   <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
@@ -43,7 +57,27 @@
     <span id="parts" lang="ar" dir="rtl"></span>
     <span id="translation" aria-live="polite"></span>
   </button>
+  <button id="startGame"><span aria-hidden="true">★</span> Собери слово</button>
   <div class="wordActions"><button id="wordPrev">← Назад</button><button id="wordNext" class="primary">Дальше →</button></div>
+</div>
+<div id="builder" hidden>
+  <div class="bar"><button id="toWords">‹ Слова</button><strong>Собери слово</strong><span id="gameCount"></span></div>
+  <div id="stars" aria-hidden="true"></div>
+  <div id="puzzle">
+    <div class="promptArt">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use id="picture"></use></svg>
+      <strong id="clue"></strong>
+    </div>
+    <div id="assembled" lang="ar" dir="rtl" aria-live="polite"></div>
+    <div id="slots" lang="ar" dir="rtl" aria-hidden="true"></div>
+  </div>
+  <div id="gameMessage" role="status"></div>
+  <div id="bank" dir="rtl" lang="ar"></div>
+  <div id="gameTools">
+    <button id="undo">↶ Отменить</button>
+    <button id="hint">Подсказка</button>
+    <button id="gameNext" class="primary"></button>
+  </div>
 </div>
 <div id="exam" hidden>
   <div class="bar"><button class="leave">‹ Уроки</button><strong id="testTitle"></strong><span id="count"></span></div>
@@ -115,7 +149,8 @@
 </dialog>
 <script src="data.js?v=2"></script>
 <script src="quiz.js?v=3"></script>
-<script src="progress.js"></script>
+<script src="progress.js?v=4"></script>
 <script src="app.js?v=3"></script>
-<script src="school.js?v=3"></script>
+<script src="game.js"></script>
+<script src="school.js?v=4"></script>
 </body></html>

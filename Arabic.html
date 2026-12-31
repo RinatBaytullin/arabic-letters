@@ -985,10 +985,108 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
  #translation {height:28px}
  #hardList button {font-size:18px}
 }
+
+#vocabulary {grid-template-rows:auto minmax(0,1fr) auto auto}
+#school #startGame {height:clamp(44px,7dvh,60px);background:#ffde91;color:#573a13;box-shadow:0 3px 0 #e7ba60}
+#startGame span {color:#b86d0d;font-size:20px}
+#builder {
+  display:grid;height:100%;gap:clamp(6px,1.8dvh,16px);
+  grid-template-rows:40px auto minmax(0,1fr) auto clamp(56px,12dvh,96px) clamp(44px,7dvh,60px);
+}
+#builder .bar strong {font-size:clamp(16px,4.7vw,21px)}
+#school #toWords {padding:0 12px;height:40px;font-size:15px}
+#gameCount {min-width:60px;font-weight:600;text-align:right}
+#stars {display:flex;justify-content:space-evenly;color:#dfd7c6;line-height:1;font-size:clamp(18px,3.8dvh,30px)}
+#stars .earned {color:#f3ad2d;text-shadow:0 1px #bc7915}
+#puzzle {
+  min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;
+  justify-content:space-evenly;background:var(--card-bg);border-radius:26px;
+  box-shadow:var(--shadow-soft);border:1px solid #fff;
+}
+.promptArt {display:flex;align-items:center;gap:3cqh;flex-direction:column}
+.promptArt svg {width:min(27cqh,36cqw);padding:4%;border-radius:50%;background:#ffefd0}
+#clue {font-size:clamp(20px,7cqh,32px)}
+#clue:first-letter {text-transform:uppercase}
+#assembled {height:25cqh;font:normal min(21cqh,21cqw)/1.2 var(--font-arabic)}
+#slots,#bank,#gameTools {display:flex;justify-content:center;gap:clamp(5px,1.7vw,10px)}
+#slots {width:94%;gap:2cqw}
+#slots span {
+ display:grid;place-content:center;background:#f0ebdf;border-radius:12px;
+ width:min(16cqw,65px);height:min(19cqh,72px);font:normal min(12cqh,11cqw)/1 var(--font-arabic)
+}
+#slots span.active {background:#fff7e2;border:2px dashed #ca8426}
+#slots span:not(:empty) {background:#deeee7}
+#gameMessage {font-size:clamp(14px,3.9vw,17px);font-weight:600;text-align:center;align-self:center}
+#bank {container-type:size}
+#school #bank button {
+ flex:1;min-width:0;max-width:90px;box-shadow:0 4px 0 #d9cdb6;
+ font:normal min(63cqh,13cqw,54px)/1 var(--font-arabic);
+}
+#school #bank button:disabled {background:#e8e1d3;box-shadow:none;color:#847c6a}
+#school #bank .suggested {background:#ffda79;box-shadow:0 4px 0 #d2972b}
+#gameTools button {flex:1}
+#school #undo:disabled {opacity:.55}
+#school #hint {background:#104c43;color:white}
+.solved #puzzle {background:#edf8ee;border-color:#acd9bd}
+.solved #gameMessage {color:#10694c}
+@media(min-height:541px) and (prefers-reduced-motion:no-preference) {
+ #slots span:not(:empty), #stars .earned:last-child {animation:pop .2s ease-out}
+ @keyframes pop {from{transform:scale(.8)}to{transform:scale(1)}}
+}
+@media(max-height:600px){
+ #builder {gap:6px}
+ .promptArt {flex-direction:row;gap:12px}
+ .promptArt svg {padding:6px;width:min(32cqh,75px)}
+ #slots span {height:23cqh;font-size:min(15cqh,10cqw)}
+}
+@media(min-width:500px) and (max-height:540px){
+ #vocabulary {grid-template-rows:1fr auto 1fr;gap:6px}
+ #vocabulary #wordCard {grid-area:1/1/4/2}
+ #vocabulary .bar {display:grid;grid-template-columns:1fr 1fr;text-align:center}
+ #vocabulary .bar strong {display:none}
+ #vocabulary .wordActions {grid-area:3/2}
+ #startGame {grid-area:2/2}
+ #builder {
+   grid-template-columns:1fr 1fr;
+   grid-template-rows:40px 1fr minmax(55px,23dvh) clamp(44px,13dvh,56px);
+   gap:clamp(5px,2dvh,12px) 12px;
+ }
+ #builder .bar {grid-area:1/1}
+ #builder .bar strong {font-size:clamp(14px,2.6vw,19px)}
+ #school #toWords {font-size:14px;padding:0 8px}
+ #gameCount {min-width:42px;font-size:14px}
+ #stars {grid-area:1/2;align-items:center;font-size:clamp(17px,3.2vw,25px)}
+ #puzzle {grid-area:2/1/5/2}
+ #bank {grid-area:3/2}
+ #gameMessage {grid-area:2/2}
+ #gameTools {grid-area:4/2}
+ #gameTools button {font-size:14px}
+ #bank {gap:clamp(3px,calc(5vw - 22px),9px)}
+ #assembled {font-size:min(23cqh,20cqw)}
+}
+@media(max-height:300px){
+ #school #wordCard {gap:3px}
+ #wordCard #whole {font-size:20dvh}
+ .wordActions button {min-height:38px}
+}
 </style>
+
 
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+  <symbol id="pic0" viewBox="0 0 100 100"><path fill="#d48642" d="M16 91V40a34 34 0 0 1 68 0v51Z"/><path fill="#126154" d="M24 91V41a26 26 0 0 1 52 0v50Z"/><path d="M34 84V40a16 16 0 0 1 32 0v44ZM50 24v60" fill="none" stroke="#429784" stroke-width="3"/><circle cx="61" cy="58" r="5" fill="#ffcd5d"/><path d="M12 92H88" stroke="#ae632d" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="pic1" viewBox="0 0 100 100"><path fill="#edac53" d="M17 43L50 12 83 43V89H17Z"/><path stroke="#146554" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M9 49L50 11 91 49"/><path fill="#fff6d9" d="M26 50H44V68H26Z"/><path d="M55 89V60a9 9 0 0 1 18 0v29" fill="#246756"/></symbol>
+  <symbol id="pic2" viewBox="0 0 100 100"><path d="M6 22Q29 19 50 31Q71 19 94 22V81Q72 78 50 90Q28 78 6 81Z" fill="#126154"/><path fill="#fdc357" d="M12 14Q33 10 50 23Q68 10 88 14V73Q69 69 50 82Q31 69 12 73Z"/><path d="M50 24V80M19 30L41 35M19 42L41 47M59 35L81 30M59 47L81 42" stroke="#fff2bf" stroke-width="4"/></symbol>
+  <symbol id="pic3" viewBox="0 0 100 100"><g transform="rotate(42 50 50)"><rect x="37" y="2" width="26" height="73" rx="8" fill="#14735d"/><path d="M37 70H63L50 97Z" fill="#efb044"/><path d="M37 24H63M43 13H29V41" fill="none" stroke="#f8c861" stroke-width="5"/><path d="M46 88H54L50 97Z" fill="#135047"/></g></symbol>
+  <symbol id="pic4" viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="#f5b842" stroke="#f5b842" stroke-width="3"/>
+    <path d="M50 20 L50 10 M50 90 L50 80 M20 50 L10 50 M90 50 L80 50 M29 29 L22 22 M71 71 L78 78 M29 71 L22 78 M71 29 L78 22" stroke="#f5b842" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="pic5" viewBox="0 0 100 100"><path d="M66 9A42 42 0 1 0 91 66A35 35 0 0 1 66 9" fill="#f3b039"/><path fill="#187562" d="M74 14Q76 30 91 33Q76 35 74 52Q71 35 56 33Q71 30 74 14"/></symbol>
+  <symbol id="pic6" viewBox="0 0 100 100"><path d="M50 6C36 27 17 45 17 62a33 33 0 0 0 66 0C83 45 64 27 50 6" fill="#369ab7"/><path d="M31 59Q29 73 43 79" fill="none" stroke="#9fe7f3" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="pic7" viewBox="0 0 100 100"><rect x="5" y="35" rx="26" width="90" height="47" fill="#bb6733"/><rect x="5" y="25" rx="25" width="90" height="46" fill="#edab51"/><path d="M28 31l9 15M47 29l9 15M66 30l9 15" stroke="#fff0b0" stroke-linecap="round" stroke-width="7"/></symbol>
+  <symbol id="pic8" viewBox="0 0 100 100"><path d="M22 55C21 31 43 29 50 12C57 29 79 31 78 55Z" fill="#157560"/><path d="M8 90V33h10v22h64V33h10v57Z" fill="#ecac4d"/><path d="M5 33L13 14 21 33ZM79 33L87 14 95 33ZM39 90V74Q50 54 61 74V90Z" fill="#125247"/><path d="M24 69H31V80H24ZM69 69H76V80H69Z" fill="#fff3cd"/></symbol>
+  <symbol id="pic9" viewBox="0 0 100 100"><path d="M50 28V4H77L70 12 77 19H53V28" fill="#d96d43"/><path d="M6 43H94V92H6Z" fill="#f5b842"/><path d="M27 92V42L50 20 73 42V92" fill="#e2923a"/><path d="M21 45L50 20 79 45M43 92V72H57V92" stroke="#10614e" stroke-width="7" fill="#10614e"/><circle cx="50" cy="48" r="11" fill="ivory"/><path d="M50 41V49L56 52" stroke="#105145" stroke-width="3" fill="none"/><path d="M12 56H21V72H12ZM79 56H88V72H79Z" fill="white"/></symbol>
+</defs></svg>
 <main id="school">
 <div id="home">
   <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
@@ -1023,7 +1121,27 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
     <span id="parts" lang="ar" dir="rtl"></span>
     <span id="translation" aria-live="polite"></span>
   </button>
+  <button id="startGame"><span aria-hidden="true">★</span> Собери слово</button>
   <div class="wordActions"><button id="wordPrev">← Назад</button><button id="wordNext" class="primary">Дальше →</button></div>
+</div>
+<div id="builder" hidden>
+  <div class="bar"><button id="toWords">‹ Слова</button><strong>Собери слово</strong><span id="gameCount"></span></div>
+  <div id="stars" aria-hidden="true"></div>
+  <div id="puzzle">
+    <div class="promptArt">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><use id="picture"></use></svg>
+      <strong id="clue"></strong>
+    </div>
+    <div id="assembled" lang="ar" dir="rtl" aria-live="polite"></div>
+    <div id="slots" lang="ar" dir="rtl" aria-hidden="true"></div>
+  </div>
+  <div id="gameMessage" role="status"></div>
+  <div id="bank" dir="rtl" lang="ar"></div>
+  <div id="gameTools">
+    <button id="undo">↶ Отменить</button>
+    <button id="hint">Подсказка</button>
+    <button id="gameNext" class="primary"></button>
+  </div>
 </div>
 <div id="exam" hidden>
   <div class="bar"><button class="leave">‹ Уроки</button><strong id="testTitle"></strong><span id="count"></span></div>
@@ -1339,6 +1457,10 @@ function restoreCourse(raw) {
   }
 
   return {
+    round: obj.round && Number.isInteger(obj.round.start) && Number.isInteger(obj.round.step) &&
+      obj.round.start >= 0 && obj.round.start < 10 && obj.round.step >= 0 && obj.round.step < 10 &&
+      Number.isInteger(obj.round.filled) && obj.round.filled >= 0 && obj.round.filled <= 5
+      ? {start:obj.round.start, step:obj.round.step, filled:obj.round.filled} : null,
     slot: [0,1,2,3].includes(obj.slot) ? obj.slot : -1,
     previous: Number.isInteger(obj.previous) ? obj.previous : -1,
     best: best,
@@ -1551,6 +1673,113 @@ document.addEventListener('DOMContentLoaded', () => {
 
 </script>
 <script>
+function createWordGame(el, saveRound) {
+  const gameCount = el('gameCount');
+  const starsContainer = el('stars');
+  const clue = el('clue');
+  const picture = el('picture');
+  const assembled = el('assembled');
+  const slotsContainer = el('slots');
+  const bankContainer = el('bank');
+  const gameMessage = el('gameMessage');
+  const undoBtn = el('undo');
+  const hintBtn = el('hint');
+  const gameNextBtn = el('gameNext');
+
+  let start, step, target, bank, moves;
+
+  function notify() {
+    saveRound({start, step, filled: moves.length});
+  }
+
+  function loadWord(filled = 0) {
+    const index = (start + step) % words.length;
+    target = Array.from(words[index].word);
+    bank = shuffle(target);
+    if (bank.join('') === target.join('')) bank.push(bank.shift());
+
+    // A tile is identified by its position, even when two letters are identical.
+    moves = [];
+    for (const letter of target.slice(0, filled)) {
+      moves.push(bank.findIndex((char,i) => char === letter && !moves.includes(i)));
+    }
+    gameCount.textContent = `${step + 1} / ${words.length}`;
+    clue.textContent = words[index].translation;
+    picture.setAttribute('href', '#pic' + index);
+    gameNextBtn.textContent = step === words.length - 1 ? 'Сыграть ещё' : 'Дальше';
+    bankContainer.replaceChildren(...bank.map((char,i) => {
+      const tile = document.createElement('button');
+      tile.textContent = char;
+      tile.onclick = () => choose(i);
+      return tile;
+    }));
+    render();
+  }
+
+  function render() {
+    const solved = moves.length === target.length;
+    const earned = step + Number(solved);
+    el('builder').classList.toggle('solved', solved);
+    undoBtn.disabled = !moves.length;
+    hintBtn.hidden = undoBtn.hidden = solved;
+    gameNextBtn.hidden = !solved;
+    assembled.textContent = moves.map(i => bank[i]).join('');
+    gameMessage.textContent = moves.length ? 'Выбери следующую букву' : 'Собирай слово справа налево';
+    if (solved) {
+      gameMessage.textContent = earned === words.length ? 'Все 10 слов собраны!' : 'Верно! Звезда твоя!';
+    }
+    starsContainer.replaceChildren(...words.map((_,i) => {
+      const star = document.createElement('span');
+      star.textContent = '★';
+      if (i < earned) star.className = 'earned';
+      return star;
+    }));
+    slotsContainer.replaceChildren(...target.map((char,i) => {
+      const slot = document.createElement('span');
+      if (i < moves.length) slot.textContent = char;
+      if (i === moves.length) slot.className = 'active';
+      return slot;
+    }));
+    Array.from(bankContainer.children).forEach((tile,i) => {
+      tile.disabled = moves.includes(i);
+      tile.classList.remove('suggested');
+    });
+    notify();
+  }
+
+  function choose(i) {
+    if (moves.includes(i)) return;
+    if (bank[i] !== target[moves.length]) {
+      gameMessage.textContent = 'Попробуй другую букву';
+      return;
+    }
+    moves.push(i);
+    render();
+  }
+
+  undoBtn.onclick = () => {
+    moves.pop();
+    render();
+  };
+  hintBtn.onclick = () => {
+    const i = bank.findIndex((char,i) => !moves.includes(i) && char === target[moves.length]);
+    bankContainer.children[i].classList.add('suggested');
+    gameMessage.textContent = 'Нажми на золотую букву';
+  };
+  gameNextBtn.onclick = () => {
+    step = (step + 1) % words.length;
+    loadWord();
+  };
+  return (index, round) => {
+    start = index;
+    const resume = round?.start === start;
+    step = resume ? round.step : 0;
+    loadWord(resume ? round.filled : 0);
+  };
+}
+
+</script>
+<script>
 const course = (() => {
   const el = id => document.getElementById(id);
   const key = 'arabic.course.v1';
@@ -1575,7 +1804,7 @@ const course = (() => {
 
   function show(id) {
     el('school').hidden = id === 'study';
-    for (const screen of ['study','home','exam','result','stats','vocabulary']) el(screen).hidden = screen !== id;
+    for (const screen of ['study','home','exam','result','stats','vocabulary','builder']) el(screen).hidden = screen !== id;
   }
 
   const symbols = {
@@ -1828,6 +2057,16 @@ const course = (() => {
     activity();
   };
   el('wordsBtn').onclick = () => word(0);
+  const startGame = createWordGame(el, round => {
+    state.round = round;
+    activity();
+  });
+  el('startGame').onclick = () => {
+    if (!state.best.every(score => score >= 10)) return;
+    show('builder');
+    startGame(state.word, state.round);
+  };
+  el('toWords').onclick = () => word(0);
   el('wordNext').onclick = () => word(1);
   el('wordPrev').onclick = () => word(-1);
   document.querySelectorAll('.leave').forEach(button => button.onclick = home);
