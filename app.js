@@ -18,6 +18,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const total = letters.length;
 
   let currentIndex = loadIndex();
+  let lesson = null;
+  const study = document.getElementById('study');
+  const nextText = nextBtn.firstChild;
+  study.addEventListener('openCards', e => {
+    lesson = e.detail.lesson;
+    currentIndex = lesson === null ? loadIndex() : lesson * 4 + e.detail.offset;
+    gridBtn.hidden = lesson !== null;
+    study.querySelector('h1').textContent = lesson === null ? 'Карточки букв' : 'Урок ' + (lesson + 1);
+    render();
+  });
   let touchId = null;
   let touchStartX = 0;
   let touchStartY = 0;
@@ -90,13 +100,17 @@ document.addEventListener('DOMContentLoaded', () => {
       forms.appendChild(div);
     });
     note.textContent = isNonConnecting ? 'Не соединяется со следующей буквой' : '';
-    const currentNum = String(currentIndex + 1).padStart(2, '0');
-    const totalNum = String(total).padStart(2, '0');
+    const position = lesson === null ? currentIndex : currentIndex % 4;
+    const length = lesson === null ? total : 4;
+    prevBtn.disabled = lesson !== null && position === 0;
+    nextText.textContent = lesson !== null && position === 3 ? 'К тесту' : 'Дальше';
+    const currentNum = String(position + 1).padStart(2, '0');
+    const totalNum = String(length).padStart(2, '0');
     counter.textContent = `${currentNum} / ${totalNum}`;
     meter.innerHTML = '';
-    for (let i = 0; i < total; i++) {
+    for (let i = 0; i < length; i++) {
       const iEl = document.createElement('i');
-      if (i <= currentIndex) {
+      if (i <= position) {
         iEl.classList.add('active');
       }
       meter.appendChild(iEl);
@@ -108,6 +122,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function navigate(direction) {
+    if (lesson !== null) {
+      const offset = currentIndex % 4 + direction;
+      if (offset < 0) return;
+      if (offset === 4) return course.test();
+      currentIndex += direction;
+      course.saveCard(offset);
+      render();
+      return;
+    }
     currentIndex = (currentIndex + direction + total) % total;
     saveIndex(currentIndex);
     render();
@@ -154,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   document.addEventListener('keydown', (e) => {
-    if (document.querySelector('dialog[open]')) return;
+    if (study.hidden || document.querySelector('dialog[open]')) return;
 
     if (e.key === 'ArrowRight') {
       navigate(1);

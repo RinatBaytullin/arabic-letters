@@ -6,10 +6,45 @@
 <meta name="theme-color" content="#f6f1e6">
 <title>Арабский с букв</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="school.css">
 </head>
 <body>
-<main>
+<main id="school">
+<div id="home">
+  <div class="brand"><strong>Арабский с букв</strong><button id="alphabetBtn">Алфавит</button></div>
+  <div class="heading"><h1>Уроки</h1><span id="completed"></span></div>
+  <div id="catalog"></div>
+  <div class="hint">Для зачёта нужно 10 верных ответов из 12</div>
+</div>
+<div id="exam" hidden>
+  <div class="bar"><button class="leave">‹ Уроки</button><strong id="testTitle"></strong><span id="count"></span></div>
+  <div id="track"></div>
+  <div class="question">
+    <h2 id="instruction"></h2>
+    <div id="prompt"></div>
+    <div id="feedback" role="status"></div>
+  </div>
+  <div id="answers"></div>
+  <button class="primary" id="advance" disabled>Дальше</button>
+</div>
+<div id="result" hidden>
+  <div class="summary">
+    <strong id="resultLesson"></strong>
+    <div id="score"></div>
+    <h1 id="outcome"></h1>
+    <p id="message"></p>
+  </div>
+  <div class="actions">
+    <button class="primary" id="continue"></button>
+    <button id="repeat"></button>
+    <button class="leave">К урокам</button>
+  </div>
+</div>
+<div id="warning" role="alert" hidden>Хранилище недоступно. Прогресс сохранится только до закрытия страницы.</div>
+</main>
+<main id="study" hidden>
 <header>
+<button id="toHome" class="leave">‹ Уроки</button>
 <svg viewBox="0 0 48 48" aria-hidden="true">
 <rect width="48" height="48" rx="15" fill="#115447"/>
 <path fill="#ffdb8d" d="M24 5Q25 12 31 13Q25 14 24 21Q23 14 17 13Q23 12 24 5"/>
@@ -46,8 +81,11 @@
 <dialog id="help" aria-label="Как заниматься"><header><h2>Как заниматься</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header>
 <p>Посмотрите на букву и попробуйте назвать её. Нажмите на карточку, чтобы проверить себя.</p>
 <p>На обороте видно, как буква соединяется с соседними. Арабский текст читают справа налево.</p>
-<p>Листайте влево и вправо или пользуйтесь стрелками. Кнопка с четырьмя квадратами открывает весь алфавит.</p>
+<p>Листайте влево и вправо или пользуйтесь стрелками. После четырёх карточек нажмите «К тесту». Для зачёта нужно ответить верно на 10 из 12 вопросов.</p>
+<p>На главной странице кнопка «Алфавит» открывает все буквы для свободного изучения.</p>
 </dialog>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=2"></script>
+<script src="quiz.js"></script>
+<script src="app.js?v=2"></script>
+<script src="school.js"></script>
 </body></html>

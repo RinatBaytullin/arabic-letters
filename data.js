@@ -41,3 +41,16 @@ const words = [
   { word: 'مسجد', translation: 'мечеть' },
   { word: 'مدرسة', translation: 'школа' }
 ];
+
+// Similar letters in the order specified for the lessons.
+const SIMILAR_GROUPS = [
+  ['ب', 'ت', 'ث', 'ن', 'ي'],
+  ['ج', 'ح', 'خ'],
+  ['د', 'ذ'],
+  ['ر', 'ز'],
+  ['س', 'ش'],
+  ['ص', 'ض'],
+  ['ط', 'ظ'],
+  ['ع', 'غ'],
+  ['ف', 'ق']
+];
