@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="school.css?v=3">
 <link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="profiles.css">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -26,7 +27,10 @@
 <main id="school">
 <div id="home">
   <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
-  <div class="heading"><h1>Уроки</h1><span id="completed"></span></div>
+  <div class="heading">
+    <h1>Уроки</h1><span id="completed"></span>
+    <button id="profileBtn" aria-haspopup="dialog" title="Сменить профиль"><span id="avatar"></span><b id="childName" dir="auto"></b><span aria-hidden="true">⌄</span></button>
+  </div>
   <div id="catalog"></div>
   <div id="tools">
     <button id="reviewBtn">Повторить <span id="hardCount"></span></button>
@@ -147,10 +151,26 @@
 <p>Листайте влево и вправо или пользуйтесь стрелками. После четырёх карточек нажмите «К тесту». Для зачёта нужно ответить верно на 10 из 12 вопросов.</p>
 <p>На главной странице кнопка «Алфавит» открывает все буквы для свободного изучения.</p>
 </dialog>
+<dialog id="profilesDialog" aria-labelledby="profileTitle">
+  <header><h2 id="profileTitle">Кто занимается?</h2><button id="closeProfiles" aria-label="Закрыть">×</button></header>
+  <div id="profilePanel">
+    <div id="profileList"></div>
+    <button id="addProfile">＋ Добавить ребёнка</button>
+    <small>Без регистрации. Имена и прогресс хранятся в этом браузере.</small>
+  </div>
+  <form id="profileForm" hidden>
+    <label for="profileName" id="formTitle">Имя или прозвище</label>
+    <input id="profileName" dir="auto" placeholder="Имя или прозвище" maxlength="18" autocomplete="off">
+    <div id="icons" role="group" aria-label="Выбери аватар"></div>
+    <div id="profileError" role="alert"></div>
+    <div class="profileActions"><button type="button" id="cancelEdit">Отмена</button><button type="submit">Сохранить</button></div>
+  </form>
+</dialog>
 <script src="data.js?v=2"></script>
 <script src="quiz.js?v=3"></script>
 <script src="progress.js?v=4"></script>
-<script src="app.js?v=3"></script>
+<script src="profiles.js"></script>
+<script src="app.js?v=6"></script>
 <script src="game.js"></script>
-<script src="school.js?v=5"></script>
+<script src="school.js?v=6"></script>
 </body></html>

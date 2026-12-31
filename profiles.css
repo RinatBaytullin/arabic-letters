@@ -1,0 +1,64 @@
+#home .heading {gap:10px}
+#completed {white-space:nowrap;margin-right:auto}
+#school #profileBtn {
+  background:#e2ede3; color:#104c43; display:flex; align-items:center;
+  gap:7px; padding:0 12px 0 6px; min-width:0; max-width:56%;
+  height:44px; border-radius:24px; font-size:15px;
+}
+#childName {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#profileBtn #avatar,.pick span {
+  display:grid;place-items:center;background:#ffedc3;border-radius:50%;
+  font-size:23px;width:34px;height:34px;flex-shrink:0;
+}
+#profilesDialog {padding:20px;max-height:calc(100dvh - 24px);width:min(420px,94vw)}
+#profilesDialog header {margin-bottom:14px}
+#profilesDialog button {
+  min-height:44px;cursor:pointer;color:#104c43;background:#fff;border:none;
+  font:600 16px var(--font-system);border-radius:14px;touch-action:manipulation
+}
+#profilesDialog #closeProfiles {width:44px;border-radius:50%;font-size:24px}
+#profileList {display:grid;gap:8px;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain}
+.person,.profileActions {display:flex;gap:8px}
+#profilesDialog .pick {flex:1;display:flex;align-items:center;text-align:left;gap:10px;padding:10px;min-width:0}
+.pick b {overflow-wrap:anywhere}
+#profilesDialog .pick[aria-current] {background:#dcece0;box-shadow:inset 0 0 0 2px #327968}
+.pick[aria-current]::after {content:"✓";margin-left:auto}
+#profilesDialog .edit {width:46px;font-size:23px;flex-shrink:0}
+#profilesDialog #addProfile,#profilesDialog [type=submit] {background:#104c43;color:#fff}
+#addProfile {width:100%;margin-top:16px}
+#profilePanel small {display:block;text-align:center;margin:12px auto 0;max-width:290px;line-height:1.4}
+#profileForm {display:grid;gap:10px}
+#formTitle {font-weight:600}
+#profileName {font:16px var(--font-system);min-width:0;width:100%;border:1px solid #c0d0c5;padding:11px;border-radius:12px;color:#114c43}
+#icons {display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#icons button {font-size:26px;height:clamp(44px,7dvh,60px)}
+#icons [aria-pressed=true] {background:#ffedc3;box-shadow:inset 0 0 0 2px #c78424}
+.profileActions button {flex:1}
+#profileError {font-size:14px;color:#982e1b}
+@media (max-height:540px) {
+  #profilesDialog {padding:12px;max-height:96dvh}
+  #profilesDialog header {margin-bottom:6px}
+  #profileForm {gap:5px}
+  #profilePanel small {display:none}
+  #addProfile {margin-top:8px}
+  #profileList {max-height:calc(96dvh - 132px)}
+  #school #profileBtn {height:38px;font-size:14px}
+}
+@media (max-height:540px) and (min-width:500px){
+  #home {grid-template-columns:1.2fr 1fr;column-gap:8px}
+  #home .heading {gap:5px;min-width:0}
+  .heading h1 {font-size:17px}
+  #completed {font-size:12px}
+  #school #profileBtn {padding:0 6px;gap:4px}
+  #home .brand strong {font-size:16px;margin-left:4px}
+  #home #alphabetBtn {padding:0 8px}
+  #profilesDialog {width:min(540px,94vw)}
+  #profileList {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #profilesDialog .pick {padding:5px;gap:6px}
+  .person {min-width:0;gap:4px}
+  .pick b {font-size:14px}
+  #icons {grid-template-columns:repeat(8,1fr);gap:4px}
+  #profileForm {grid-template-columns:auto 1fr;align-items:center}
+  #icons,.profileActions,#profileError {grid-column:span 2}
+  #profileError:empty {display:none}
+}

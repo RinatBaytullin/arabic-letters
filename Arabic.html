@@ -1069,7 +1069,73 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
  #wordCard #whole {font-size:20dvh}
  .wordActions button {min-height:38px}
 }
+
+#home .heading {gap:10px}
+#completed {white-space:nowrap;margin-right:auto}
+#school #profileBtn {
+  background:#e2ede3; color:#104c43; display:flex; align-items:center;
+  gap:7px; padding:0 12px 0 6px; min-width:0; max-width:56%;
+  height:44px; border-radius:24px; font-size:15px;
+}
+#childName {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#profileBtn #avatar,.pick span {
+  display:grid;place-items:center;background:#ffedc3;border-radius:50%;
+  font-size:23px;width:34px;height:34px;flex-shrink:0;
+}
+#profilesDialog {padding:20px;max-height:calc(100dvh - 24px);width:min(420px,94vw)}
+#profilesDialog header {margin-bottom:14px}
+#profilesDialog button {
+  min-height:44px;cursor:pointer;color:#104c43;background:#fff;border:none;
+  font:600 16px var(--font-system);border-radius:14px;touch-action:manipulation
+}
+#profilesDialog #closeProfiles {width:44px;border-radius:50%;font-size:24px}
+#profileList {display:grid;gap:8px;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain}
+.person,.profileActions {display:flex;gap:8px}
+#profilesDialog .pick {flex:1;display:flex;align-items:center;text-align:left;gap:10px;padding:10px;min-width:0}
+.pick b {overflow-wrap:anywhere}
+#profilesDialog .pick[aria-current] {background:#dcece0;box-shadow:inset 0 0 0 2px #327968}
+.pick[aria-current]::after {content:"✓";margin-left:auto}
+#profilesDialog .edit {width:46px;font-size:23px;flex-shrink:0}
+#profilesDialog #addProfile,#profilesDialog [type=submit] {background:#104c43;color:#fff}
+#addProfile {width:100%;margin-top:16px}
+#profilePanel small {display:block;text-align:center;margin:12px auto 0;max-width:290px;line-height:1.4}
+#profileForm {display:grid;gap:10px}
+#formTitle {font-weight:600}
+#profileName {font:16px var(--font-system);min-width:0;width:100%;border:1px solid #c0d0c5;padding:11px;border-radius:12px;color:#114c43}
+#icons {display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#icons button {font-size:26px;height:clamp(44px,7dvh,60px)}
+#icons [aria-pressed=true] {background:#ffedc3;box-shadow:inset 0 0 0 2px #c78424}
+.profileActions button {flex:1}
+#profileError {font-size:14px;color:#982e1b}
+@media (max-height:540px) {
+  #profilesDialog {padding:12px;max-height:96dvh}
+  #profilesDialog header {margin-bottom:6px}
+  #profileForm {gap:5px}
+  #profilePanel small {display:none}
+  #addProfile {margin-top:8px}
+  #profileList {max-height:calc(96dvh - 132px)}
+  #school #profileBtn {height:38px;font-size:14px}
+}
+@media (max-height:540px) and (min-width:500px){
+  #home {grid-template-columns:1.2fr 1fr;column-gap:8px}
+  #home .heading {gap:5px;min-width:0}
+  .heading h1 {font-size:17px}
+  #completed {font-size:12px}
+  #school #profileBtn {padding:0 6px;gap:4px}
+  #home .brand strong {font-size:16px;margin-left:4px}
+  #home #alphabetBtn {padding:0 8px}
+  #profilesDialog {width:min(540px,94vw)}
+  #profileList {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #profilesDialog .pick {padding:5px;gap:6px}
+  .person {min-width:0;gap:4px}
+  .pick b {font-size:14px}
+  #icons {grid-template-columns:repeat(8,1fr);gap:4px}
+  #profileForm {grid-template-columns:auto 1fr;align-items:center}
+  #icons,.profileActions,#profileError {grid-column:span 2}
+  #profileError:empty {display:none}
+}
 </style>
+
 
 
 </head>
@@ -1090,7 +1156,10 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
 <main id="school">
 <div id="home">
   <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
-  <div class="heading"><h1>Уроки</h1><span id="completed"></span></div>
+  <div class="heading">
+    <h1>Уроки</h1><span id="completed"></span>
+    <button id="profileBtn" aria-haspopup="dialog" title="Сменить профиль"><span id="avatar"></span><b id="childName" dir="auto"></b><span aria-hidden="true">⌄</span></button>
+  </div>
   <div id="catalog"></div>
   <div id="tools">
     <button id="reviewBtn">Повторить <span id="hardCount"></span></button>
@@ -1210,6 +1279,21 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
 <p>На обороте видно, как буква соединяется с соседними. Арабский текст читают справа налево.</p>
 <p>Листайте влево и вправо или пользуйтесь стрелками. После четырёх карточек нажмите «К тесту». Для зачёта нужно ответить верно на 10 из 12 вопросов.</p>
 <p>На главной странице кнопка «Алфавит» открывает все буквы для свободного изучения.</p>
+</dialog>
+<dialog id="profilesDialog" aria-labelledby="profileTitle">
+  <header><h2 id="profileTitle">Кто занимается?</h2><button id="closeProfiles" aria-label="Закрыть">×</button></header>
+  <div id="profilePanel">
+    <div id="profileList"></div>
+    <button id="addProfile">＋ Добавить ребёнка</button>
+    <small>Без регистрации. Имена и прогресс хранятся в этом браузере.</small>
+  </div>
+  <form id="profileForm" hidden>
+    <label for="profileName" id="formTitle">Имя или прозвище</label>
+    <input id="profileName" dir="auto" placeholder="Имя или прозвище" maxlength="18" autocomplete="off">
+    <div id="icons" role="group" aria-label="Выбери аватар"></div>
+    <div id="profileError" role="alert"></div>
+    <div class="profileActions"><button type="button" id="cancelEdit">Отмена</button><button type="submit">Сохранить</button></div>
+  </form>
 </dialog>
 <script>
 const letters = [
@@ -1478,6 +1562,263 @@ function restoreCourse(raw) {
 
 </script>
 <script>
+function createProfiles(onSwitch, warn) {
+  const STORAGE_KEY = 'arabic.profiles.v1';
+  const ANIMALS = ['🐱', '🐶', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯'];
+
+  function generateId() {
+    if (typeof crypto !== 'undefined') {
+      if (typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      if (typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      }
+    }
+    return 'p_' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
+  }
+
+  function getDefaultData() {
+    return {
+      active: 'first',
+      items: [{ id: 'first', name: 'Ученик', icon: 0 }]
+    };
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return getDefaultData();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed?.items)) return getDefaultData();
+      const items = [];
+      for (const item of parsed.items) {
+        if (!item || typeof item.id !== 'string' || !/^[a-z0-9_-]+$/i.test(item.id) ||
+            items.some(p => p.id === item.id) || typeof item.name !== 'string' || !item.name.trim()) continue;
+        items.push({id:item.id, name:item.name.trim().slice(0,18),
+          icon: ANIMALS[item.icon] && Number.isInteger(item.icon) ? item.icon : 0});
+      }
+      if (!items.some(p => p.id === 'first')) items.unshift(getDefaultData().items[0]);
+      const active = items.some(i => i.id === parsed.active) ? parsed.active : 'first';
+      return { active, items };
+    } catch {
+      return getDefaultData();
+    }
+  }
+
+  function commit(next) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      profileError.textContent = 'Не удалось сохранить. Проверьте доступ к памяти браузера.';
+      warn();
+      return;
+    }
+    const changed = next.active !== tabActiveId;
+    data = next;
+    tabActiveId = data.active;
+    updateHeaderUI();
+    renderList();
+    dialog.close();
+    if (changed) onSwitch();
+  }
+
+  let data = loadData();
+  let tabActiveId = data.active;
+  let editingId = null;
+  let selectedIconIndex = 0;
+
+  const panel = document.getElementById('profilePanel');
+  const profileBtn = document.getElementById('profileBtn');
+  const dialog = document.getElementById('profilesDialog');
+  const profileList = document.getElementById('profileList');
+  const addProfileBtn = document.getElementById('addProfile');
+  const profileForm = document.getElementById('profileForm');
+  const profileNameInput = document.getElementById('profileName');
+  const iconsContainer = document.getElementById('icons');
+  const profileError = document.getElementById('profileError');
+  const formTitle = document.getElementById('formTitle');
+  const cancelEditBtn = document.getElementById('cancelEdit');
+  const closeProfilesBtn = document.getElementById('closeProfiles');
+  const avatarEl = document.getElementById('avatar');
+  const childNameEl = document.getElementById('childName');
+
+  function getActiveItem() {
+    return data.items.find(i => i.id === tabActiveId) || data.items[0];
+  }
+
+  function updateHeaderUI() {
+    const active = getActiveItem();
+    if (avatarEl) avatarEl.textContent = ANIMALS[active.icon] || ANIMALS[0];
+    if (childNameEl) childNameEl.textContent = active.name;
+  }
+
+  function renderList() {
+    if (!profileList) return;
+    profileList.textContent = '';
+
+    data.items.forEach(item => {
+      const personDiv = document.createElement('div');
+      personDiv.className = 'person';
+
+      const pickBtn = document.createElement('button');
+      pickBtn.type = 'button';
+      pickBtn.className = 'pick';
+      if (item.id === tabActiveId) {
+        pickBtn.setAttribute('aria-current', 'true');
+      }
+
+      const iconSpan = document.createElement('span');
+      iconSpan.textContent = ANIMALS[item.icon] || ANIMALS[0];
+
+      const nameB = document.createElement('b');
+      nameB.textContent = item.name;
+      nameB.dir = 'auto';
+
+      pickBtn.appendChild(iconSpan);
+      pickBtn.appendChild(nameB);
+
+      pickBtn.addEventListener('click', () => {
+        commit({items:data.items, active:item.id});
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'edit';
+      editBtn.textContent = '✎';
+      editBtn.setAttribute('aria-label','Изменить профиль ' + item.name);
+      editBtn.addEventListener('click', () => {
+        openForm(item.id);
+      });
+
+      personDiv.appendChild(pickBtn);
+      personDiv.appendChild(editBtn);
+      profileList.appendChild(personDiv);
+    });
+  }
+
+  function renderIcons() {
+    if (!iconsContainer) return;
+    iconsContainer.textContent = '';
+    ANIMALS.forEach((emoji, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = emoji;
+      btn.setAttribute('aria-pressed', idx === selectedIconIndex ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        selectedIconIndex = idx;
+        renderIcons();
+      });
+      iconsContainer.appendChild(btn);
+    });
+  }
+
+  function openForm(idToEdit = null) {
+    panel.hidden = true;
+    editingId = idToEdit;
+    if (profileError) profileError.textContent = '';
+
+    if (editingId) {
+      const item = data.items.find(i => i.id === editingId);
+      if (formTitle) formTitle.textContent = 'Редактировать профиль';
+      if (profileNameInput) profileNameInput.value = item ? item.name : '';
+      selectedIconIndex = item ? item.icon : 0;
+    } else {
+      if (formTitle) formTitle.textContent = 'Новый профиль';
+      if (profileNameInput) profileNameInput.value = '';
+      selectedIconIndex = data.items.length % ANIMALS.length;
+    }
+
+    renderIcons();
+    if (profileForm) profileForm.hidden = false;
+    if (profileNameInput) profileNameInput.select();
+  }
+
+  function closeForm() {
+    panel.hidden = false;
+    if (profileForm) profileForm.hidden = true;
+    if (profileError) profileError.textContent = '';
+    editingId = null;
+  }
+
+  if (profileBtn && dialog) {
+    profileBtn.addEventListener('click', () => {
+      closeForm();
+      dialog.showModal();
+    });
+  }
+
+  if (closeProfilesBtn && dialog) {
+    closeProfilesBtn.addEventListener('click', () => {
+      dialog.close();
+    });
+  }
+
+  if (addProfileBtn) {
+    addProfileBtn.addEventListener('click', () => {
+      openForm(null);
+    });
+  }
+
+  if (cancelEditBtn) {
+    cancelEditBtn.addEventListener('click', () => {
+      closeForm();
+    });
+  }
+
+  if (profileForm) {
+    profileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = profileNameInput ? profileNameInput.value.normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').trim().replace(/\s+/g,' ') : '';
+
+      if (!val) {
+        if (profileError) profileError.textContent = 'Введите имя';
+        return;
+      }
+
+      const duplicate = data.items.some(
+        i => i.name.toLowerCase() === val.toLowerCase() && i.id !== editingId
+      );
+
+      if (duplicate) {
+        if (profileError) profileError.textContent = 'Имя уже используется';
+        return;
+      }
+
+      const items = data.items.slice();
+      const id = editingId || generateId();
+      const item = {id, name:val, icon:selectedIconIndex};
+      if (editingId) {
+        const index = items.findIndex(p => p.id === editingId);
+        if (index < 0) return closeForm();
+        items[index] = item;
+      } else {
+        items.push(item);
+      }
+      commit({items, active:editingId ? tabActiveId : id});
+    });
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY && e.key !== null) return;
+    data = loadData();
+    if (!data.items.some(i => i.id === tabActiveId)) {
+      tabActiveId = data.items[0].id;
+      onSwitch();
+    }
+    updateHeaderUI();
+    renderList();
+  });
+
+  updateHeaderUI();
+  renderList();
+  return {get current() { return getActiveItem(); }};
+}
+
+</script>
+<script>
 document.addEventListener('DOMContentLoaded', () => {
   const card = document.getElementById('card');
   const glyph = document.getElementById('glyph');
@@ -1494,7 +1835,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const helpDialog = document.getElementById('help');
   const grid = document.getElementById('grid');
 
-  const STORAGE_KEY = 'arabic_alphabet_card_index';
   const total = letters.length;
 
   let currentIndex = loadIndex();
@@ -1514,7 +1854,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loadIndex() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(course.alphabetKey());
       if (saved !== null) {
         const parsed = parseInt(saved, 10);
         if (!isNaN(parsed) && parsed >= 0 && parsed < total) {
@@ -1530,7 +1870,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function saveIndex(index) {
     course.activity();
     try {
-      localStorage.setItem(STORAGE_KEY, index.toString());
+      localStorage.setItem(course.alphabetKey(), index.toString());
     } catch (e) {
       console.warn('LocalStorage save failed:', e);
     }
@@ -1782,7 +2122,14 @@ function createWordGame(el, saveRound) {
 <script>
 const course = (() => {
   const el = id => document.getElementById(id);
-  const key = 'arabic.course.v1';
+  const profiles = createProfiles(switchProfile, warn);
+  // Keep the original keys for the first child, including pre-profile installations.
+  function profileKey(base) {
+    const id = profiles.current.id;
+    return id === 'first' ? base : base + '.' + id;
+  }
+  const alphabetKey = () => profileKey('arabic_alphabet_card_index');
+  let key = profileKey('arabic.course.v1');
   let state = restoreCourse(null);
   let reviewing = false;
   let extra = null;
@@ -1794,10 +2141,18 @@ const course = (() => {
     clearTimeout(warningTimer);
     warningTimer = setTimeout(() => el('warning').hidden = true, 4000);
   }
-  try {
-    lastSaved = localStorage.getItem(key);
+  function loadProfile() {
+    key = profileKey('arabic.course.v1');
+    lastSaved = null;
+    try { lastSaved = localStorage.getItem(key); } catch { warn(); }
     state = restoreCourse(lastSaved);
-  } catch { warn(); }
+    current = state.last;
+  }
+  function switchProfile() {
+    loadProfile();
+    home();
+  }
+  loadProfile();
 
   function save() {
     state.last = current;
@@ -1847,7 +2202,7 @@ const course = (() => {
     el('hardCount').textContent = hard().length || '';
     el('wordsBtn').classList.toggle('locked',done < 7);
     el('wordsBtn').title = done < 7 ? 'После седьмого урока' : 'Первые десять слов';
-    el('completed').textContent = 'Пройдено ' + done + ' из 7';
+    el('completed').textContent = done + ' из 7';
     el('catalog').replaceChildren();
     state.best.forEach((best,i) => {
       const session = state.sessions[i];
@@ -2062,13 +2417,13 @@ const course = (() => {
     el('reset').hidden = review;
   }
   el('reset').onclick = () => {
-    if (!confirm('Начать заново? Все результаты, ошибки и серия занятий на этом устройстве будут удалены.')) return;
+    if (!confirm('Начать заново? Будет удалён только прогресс профиля «' + profiles.current.name + '».')) return;
     state = restoreCourse(null);
     current = 0;
     try {
       localStorage.removeItem(key);
       lastSaved = null;
-      localStorage.removeItem('arabic_alphabet_card_index');
+      localStorage.removeItem(alphabetKey());
     } catch { warn(); }
     home();
   };
@@ -2116,7 +2471,7 @@ const course = (() => {
   el('alphabetBtn').onclick = () => cards(null);
   el('home').querySelector('.brand').prepend(el('study').querySelector('header > svg').cloneNode(true));
   home();
-  return {test,saveCard,activity};
+  return {test,saveCard,activity,alphabetKey};
 })();
 
 </script>

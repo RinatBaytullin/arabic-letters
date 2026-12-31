@@ -1,6 +1,13 @@
 const course = (() => {
   const el = id => document.getElementById(id);
-  const key = 'arabic.course.v1';
+  const profiles = createProfiles(switchProfile, warn);
+  // Keep the original keys for the first child, including pre-profile installations.
+  function profileKey(base) {
+    const id = profiles.current.id;
+    return id === 'first' ? base : base + '.' + id;
+  }
+  const alphabetKey = () => profileKey('arabic_alphabet_card_index');
+  let key = profileKey('arabic.course.v1');
   let state = restoreCourse(null);
   let reviewing = false;
   let extra = null;
@@ -12,10 +19,18 @@ const course = (() => {
     clearTimeout(warningTimer);
     warningTimer = setTimeout(() => el('warning').hidden = true, 4000);
   }
-  try {
-    lastSaved = localStorage.getItem(key);
+  function loadProfile() {
+    key = profileKey('arabic.course.v1');
+    lastSaved = null;
+    try { lastSaved = localStorage.getItem(key); } catch { warn(); }
     state = restoreCourse(lastSaved);
-  } catch { warn(); }
+    current = state.last;
+  }
+  function switchProfile() {
+    loadProfile();
+    home();
+  }
+  loadProfile();
 
   function save() {
     state.last = current;
@@ -65,7 +80,7 @@ const course = (() => {
     el('hardCount').textContent = hard().length || '';
     el('wordsBtn').classList.toggle('locked',done < 7);
     el('wordsBtn').title = done < 7 ? 'После седьмого урока' : 'Первые десять слов';
-    el('completed').textContent = 'Пройдено ' + done + ' из 7';
+    el('completed').textContent = done + ' из 7';
     el('catalog').replaceChildren();
     state.best.forEach((best,i) => {
       const session = state.sessions[i];
@@ -280,13 +295,13 @@ const course = (() => {
     el('reset').hidden = review;
   }
   el('reset').onclick = () => {
-    if (!confirm('Начать заново? Все результаты, ошибки и серия занятий на этом устройстве будут удалены.')) return;
+    if (!confirm('Начать заново? Будет удалён только прогресс профиля «' + profiles.current.name + '».')) return;
     state = restoreCourse(null);
     current = 0;
     try {
       localStorage.removeItem(key);
       lastSaved = null;
-      localStorage.removeItem('arabic_alphabet_card_index');
+      localStorage.removeItem(alphabetKey());
     } catch { warn(); }
     home();
   };
@@ -334,5 +349,5 @@ const course = (() => {
   el('alphabetBtn').onclick = () => cards(null);
   el('home').querySelector('.brand').prepend(el('study').querySelector('header > svg').cloneNode(true));
   home();
-  return {test,saveCard,activity};
+  return {test,saveCard,activity,alphabetKey};
 })();

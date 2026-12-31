@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const helpDialog = document.getElementById('help');
   const grid = document.getElementById('grid');
 
-  const STORAGE_KEY = 'arabic_alphabet_card_index';
   const total = letters.length;
 
   let currentIndex = loadIndex();
@@ -34,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loadIndex() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(course.alphabetKey());
       if (saved !== null) {
         const parsed = parseInt(saved, 10);
         if (!isNaN(parsed) && parsed >= 0 && parsed < total) {
@@ -50,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function saveIndex(index) {
     course.activity();
     try {
-      localStorage.setItem(STORAGE_KEY, index.toString());
+      localStorage.setItem(course.alphabetKey(), index.toString());
     } catch (e) {
       console.warn('LocalStorage save failed:', e);
     }
