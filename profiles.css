@@ -35,6 +35,12 @@
 #icons [aria-pressed=true] {background:#ffedc3;box-shadow:inset 0 0 0 2px #c78424}
 .profileActions button {flex:1}
 #profileError {font-size:14px;color:#982e1b}
+#profilesDialog #deleteProfile {color:#a33221;background:transparent;font-size:15px}
+#deletePanel {overflow-wrap:anywhere;line-height:1.4}
+#deletePanel strong {font-size:19px}
+#deletePanel p {margin:12px 0 20px}
+#profilesDialog #confirmDelete {background:#a33221;color:white}
+#profilesDialog #cancelDelete {box-shadow:inset 0 0 0 2px #327968}
 @media (max-height:540px) {
   #profilesDialog {padding:12px;max-height:96dvh}
   #profilesDialog header {margin-bottom:6px}
@@ -59,6 +65,6 @@
   .pick b {font-size:14px}
   #icons {grid-template-columns:repeat(8,1fr);gap:4px}
   #profileForm {grid-template-columns:auto 1fr;align-items:center}
-  #icons,.profileActions,#profileError {grid-column:span 2}
+  #icons,.profileActions,#profileError,#deleteProfile {grid-column:span 2}
   #profileError:empty {display:none}
 }

@@ -36,8 +36,8 @@ function createProfiles(onSwitch, warn) {
         items.push({id:item.id, name:item.name.trim().slice(0,18),
           icon: ANIMALS[item.icon] && Number.isInteger(item.icon) ? item.icon : 0});
       }
-      if (!items.some(p => p.id === 'first')) items.unshift(getDefaultData().items[0]);
-      const active = items.some(i => i.id === parsed.active) ? parsed.active : 'first';
+      if (!items.length) return getDefaultData();
+      const active = items.some(i => i.id === parsed.active) ? parsed.active : items[0].id;
       return { active, items };
     } catch {
       return getDefaultData();
@@ -50,7 +50,7 @@ function createProfiles(onSwitch, warn) {
     } catch {
       profileError.textContent = 'Не удалось сохранить. Проверьте доступ к памяти браузера.';
       warn();
-      return;
+      return false;
     }
     const changed = next.active !== tabActiveId;
     data = next;
@@ -59,6 +59,7 @@ function createProfiles(onSwitch, warn) {
     renderList();
     dialog.close();
     if (changed) onSwitch();
+    return true;
   }
 
   let data = loadData();
@@ -77,6 +78,12 @@ function createProfiles(onSwitch, warn) {
   const profileError = document.getElementById('profileError');
   const formTitle = document.getElementById('formTitle');
   const cancelEditBtn = document.getElementById('cancelEdit');
+  const deleteBtn = document.getElementById('deleteProfile');
+  const title = document.getElementById('profileTitle');
+  const deletePanel = document.getElementById('deletePanel');
+  const deleteName = document.getElementById('deleteName');
+  const cancelDelete = document.getElementById('cancelDelete');
+  const confirmDelete = document.getElementById('confirmDelete');
   const closeProfilesBtn = document.getElementById('closeProfiles');
   const avatarEl = document.getElementById('avatar');
   const childNameEl = document.getElementById('childName');
@@ -154,6 +161,7 @@ function createProfiles(onSwitch, warn) {
   function openForm(idToEdit = null) {
     panel.hidden = true;
     editingId = idToEdit;
+    deleteBtn.hidden = !editingId || data.items.length < 2;
     if (profileError) profileError.textContent = '';
 
     if (editingId) {
@@ -169,15 +177,58 @@ function createProfiles(onSwitch, warn) {
 
     renderIcons();
     if (profileForm) profileForm.hidden = false;
-    if (profileNameInput) profileNameInput.select();
+    if (!editingId) profileNameInput.select();
+    else cancelEditBtn.focus({preventScroll:true});
   }
 
   function closeForm() {
+    title.textContent = 'Кто занимается?';
+    deletePanel.hidden = true;
+    deleteName.textContent = '';
     panel.hidden = false;
     if (profileForm) profileForm.hidden = true;
     if (profileError) profileError.textContent = '';
     editingId = null;
   }
+
+  deleteBtn.onclick = () => {
+    const item = data.items.find(p => p.id === editingId);
+    if (!item || data.items.length < 2) return;
+    deleteName.textContent = item.name;
+    title.textContent = 'Удаление профиля';
+    profileForm.hidden = true;
+    deletePanel.hidden = false;
+    cancelDelete.focus();
+  };
+  cancelDelete.onclick = () => {
+    title.textContent = 'Кто занимается?';
+    deletePanel.hidden = true;
+    profileForm.hidden = false;
+    deleteBtn.focus();
+  };
+  confirmDelete.onclick = () => {
+    if (!dialog.open || deletePanel.hidden || !editingId) return;
+    // Recheck the saved profile in case another tab edited the list.
+    const latest = loadData();
+    const item = latest.items.find(p => p.id === editingId);
+    if (!item || item.name !== deleteName.textContent || latest.items.length < 2) {
+      closeForm();
+      return;
+    }
+    const items = latest.items.filter(p => p.id !== item.id);
+    const active = items.some(p => p.id === tabActiveId) ? tabActiveId : items[0].id;
+    // Keep progress intact if saving the new list fails.
+    if (!commit({items, active})) {
+      cancelDelete.click();
+      return;
+    }
+    const suffix = item.id === 'first' ? '' : '.' + item.id;
+    try {
+      localStorage.removeItem('arabic.course.v1' + suffix);
+      localStorage.removeItem('arabic_alphabet_card_index' + suffix);
+    } catch { warn(); }
+    closeForm();
+  };
 
   if (profileBtn && dialog) {
     profileBtn.addEventListener('click', () => {
@@ -240,6 +291,11 @@ function createProfiles(onSwitch, warn) {
   window.addEventListener('storage', (e) => {
     if (e.key !== STORAGE_KEY && e.key !== null) return;
     data = loadData();
+    if (editingId) {
+      const item = data.items.find(p => p.id === editingId);
+      if (!item || (!deletePanel.hidden && (item.name !== deleteName.textContent || data.items.length < 2))) closeForm();
+      deleteBtn.hidden = !editingId || data.items.length < 2;
+    }
     if (!data.items.some(i => i.id === tabActiveId)) {
       tabActiveId = data.items[0].id;
       onSwitch();

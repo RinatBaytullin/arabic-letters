@@ -1132,6 +1132,12 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
 #icons [aria-pressed=true] {background:#ffedc3;box-shadow:inset 0 0 0 2px #c78424}
 .profileActions button {flex:1}
 #profileError {font-size:14px;color:#982e1b}
+#profilesDialog #deleteProfile {color:#a33221;background:transparent;font-size:15px}
+#deletePanel {overflow-wrap:anywhere;line-height:1.4}
+#deletePanel strong {font-size:19px}
+#deletePanel p {margin:12px 0 20px}
+#profilesDialog #confirmDelete {background:#a33221;color:white}
+#profilesDialog #cancelDelete {box-shadow:inset 0 0 0 2px #327968}
 @media (max-height:540px) {
   #profilesDialog {padding:12px;max-height:96dvh}
   #profilesDialog header {margin-bottom:6px}
@@ -1156,7 +1162,7 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
   .pick b {font-size:14px}
   #icons {grid-template-columns:repeat(8,1fr);gap:4px}
   #profileForm {grid-template-columns:auto 1fr;align-items:center}
-  #icons,.profileActions,#profileError {grid-column:span 2}
+  #icons,.profileActions,#profileError,#deleteProfile {grid-column:span 2}
   #profileError:empty {display:none}
 }
 
@@ -1412,7 +1418,16 @@ body > main {padding-bottom:max(16px,env(safe-area-inset-bottom));padding-top:ma
     <div id="icons" role="group" aria-label="Выбери аватар"></div>
     <div id="profileError" role="alert"></div>
     <div class="profileActions"><button type="button" id="cancelEdit">Отмена</button><button type="submit">Сохранить</button></div>
+    <button type="button" id="deleteProfile" hidden>Удалить профиль</button>
   </form>
+  <div id="deletePanel" hidden>
+    <strong>Удалить профиль «<bdi id="deleteName"></bdi>»?</strong>
+    <p id="deleteWarning">Профиль и весь прогресс этого ученика исчезнут из браузера без возможности восстановления. Данные других детей сохранятся.</p>
+    <div class="profileActions">
+      <button id="cancelDelete">Отмена</button>
+      <button id="confirmDelete" aria-describedby="deleteWarning">Удалить</button>
+    </div>
+  </div>
 </dialog>
 <dialog id="soundPanel" aria-label="Слушать буквы">
   <header><h2>Слушать буквы</h2><button id="soundClose" aria-label="Закрыть">×</button></header>
@@ -1767,8 +1782,8 @@ function createProfiles(onSwitch, warn) {
         items.push({id:item.id, name:item.name.trim().slice(0,18),
           icon: ANIMALS[item.icon] && Number.isInteger(item.icon) ? item.icon : 0});
       }
-      if (!items.some(p => p.id === 'first')) items.unshift(getDefaultData().items[0]);
-      const active = items.some(i => i.id === parsed.active) ? parsed.active : 'first';
+      if (!items.length) return getDefaultData();
+      const active = items.some(i => i.id === parsed.active) ? parsed.active : items[0].id;
       return { active, items };
     } catch {
       return getDefaultData();
@@ -1781,7 +1796,7 @@ function createProfiles(onSwitch, warn) {
     } catch {
       profileError.textContent = 'Не удалось сохранить. Проверьте доступ к памяти браузера.';
       warn();
-      return;
+      return false;
     }
     const changed = next.active !== tabActiveId;
     data = next;
@@ -1790,6 +1805,7 @@ function createProfiles(onSwitch, warn) {
     renderList();
     dialog.close();
     if (changed) onSwitch();
+    return true;
   }
 
   let data = loadData();
@@ -1808,6 +1824,12 @@ function createProfiles(onSwitch, warn) {
   const profileError = document.getElementById('profileError');
   const formTitle = document.getElementById('formTitle');
   const cancelEditBtn = document.getElementById('cancelEdit');
+  const deleteBtn = document.getElementById('deleteProfile');
+  const title = document.getElementById('profileTitle');
+  const deletePanel = document.getElementById('deletePanel');
+  const deleteName = document.getElementById('deleteName');
+  const cancelDelete = document.getElementById('cancelDelete');
+  const confirmDelete = document.getElementById('confirmDelete');
   const closeProfilesBtn = document.getElementById('closeProfiles');
   const avatarEl = document.getElementById('avatar');
   const childNameEl = document.getElementById('childName');
@@ -1885,6 +1907,7 @@ function createProfiles(onSwitch, warn) {
   function openForm(idToEdit = null) {
     panel.hidden = true;
     editingId = idToEdit;
+    deleteBtn.hidden = !editingId || data.items.length < 2;
     if (profileError) profileError.textContent = '';
 
     if (editingId) {
@@ -1900,15 +1923,58 @@ function createProfiles(onSwitch, warn) {
 
     renderIcons();
     if (profileForm) profileForm.hidden = false;
-    if (profileNameInput) profileNameInput.select();
+    if (!editingId) profileNameInput.select();
+    else cancelEditBtn.focus({preventScroll:true});
   }
 
   function closeForm() {
+    title.textContent = 'Кто занимается?';
+    deletePanel.hidden = true;
+    deleteName.textContent = '';
     panel.hidden = false;
     if (profileForm) profileForm.hidden = true;
     if (profileError) profileError.textContent = '';
     editingId = null;
   }
+
+  deleteBtn.onclick = () => {
+    const item = data.items.find(p => p.id === editingId);
+    if (!item || data.items.length < 2) return;
+    deleteName.textContent = item.name;
+    title.textContent = 'Удаление профиля';
+    profileForm.hidden = true;
+    deletePanel.hidden = false;
+    cancelDelete.focus();
+  };
+  cancelDelete.onclick = () => {
+    title.textContent = 'Кто занимается?';
+    deletePanel.hidden = true;
+    profileForm.hidden = false;
+    deleteBtn.focus();
+  };
+  confirmDelete.onclick = () => {
+    if (!dialog.open || deletePanel.hidden || !editingId) return;
+    // Recheck the saved profile in case another tab edited the list.
+    const latest = loadData();
+    const item = latest.items.find(p => p.id === editingId);
+    if (!item || item.name !== deleteName.textContent || latest.items.length < 2) {
+      closeForm();
+      return;
+    }
+    const items = latest.items.filter(p => p.id !== item.id);
+    const active = items.some(p => p.id === tabActiveId) ? tabActiveId : items[0].id;
+    // Keep progress intact if saving the new list fails.
+    if (!commit({items, active})) {
+      cancelDelete.click();
+      return;
+    }
+    const suffix = item.id === 'first' ? '' : '.' + item.id;
+    try {
+      localStorage.removeItem('arabic.course.v1' + suffix);
+      localStorage.removeItem('arabic_alphabet_card_index' + suffix);
+    } catch { warn(); }
+    closeForm();
+  };
 
   if (profileBtn && dialog) {
     profileBtn.addEventListener('click', () => {
@@ -1971,6 +2037,11 @@ function createProfiles(onSwitch, warn) {
   window.addEventListener('storage', (e) => {
     if (e.key !== STORAGE_KEY && e.key !== null) return;
     data = loadData();
+    if (editingId) {
+      const item = data.items.find(p => p.id === editingId);
+      if (!item || (!deletePanel.hidden && (item.name !== deleteName.textContent || data.items.length < 2))) closeForm();
+      deleteBtn.hidden = !editingId || data.items.length < 2;
+    }
     if (!data.items.some(i => i.id === tabActiveId)) {
       tabActiveId = data.items[0].id;
       onSwitch();
