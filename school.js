@@ -88,7 +88,7 @@ const course = (() => {
       const status = i > done ? 'locked' : i < done ? 'passed' : 'open';
       btn.disabled = status === 'locked';
       btn.className = 'lesson ' + status + (i === done ? ' current' : '');
-      const hint = session?.questions ? 'Тест ' + (session.step + 1) + '/12' :
+      const hint = session?.closing ? 'Повторение' : session?.questions ? 'Тест ' + (session.step + 1) + '/12' :
         session ? 'Дальше' : best !== null ? best + ' из 12' : btn.disabled ? 'Закрыт' : 'Начать';
       if (best !== null) btn.title = 'Лучший результат — ' + best + ' из 12';
       const sample = letters.slice(i*4,i*4+4).map(x => '<b>'+x.letter+'</b>').join('');
@@ -119,7 +119,7 @@ const course = (() => {
     save();
   }
   function test() {
-    state.sessions[current] = {questions:makeQuiz(current), step:0, answers:[]};
+    state.sessions[current] = {questions:makeQuiz(current), step:0, answers:[], pending:[]};
     save();
     prepare();
   }
@@ -129,10 +129,35 @@ const course = (() => {
     node.textContent = arabic ? letters[index].letter : letters[index].name;
   }
   const hard = () => state.errors.flatMap((n,i) => n > 0 && state.runs[i] < 3 ? [i] : []);
+  // Only count intervening questions in this attempt, even if another lesson is opened.
+  function recordRetry(session, target, wrong) {
+    session.pending = session.pending.filter(item => item.target !== target);
+    for (const item of session.pending) item.wait = Math.max(0, item.wait - 1);
+    if (wrong && Math.floor(target / 4) === current) session.pending.push({target, wait:2});
+  }
+  function closingReview(session) {
+    // Freeze the queue so mistakes in the bonus round cannot prolong it indefinitely.
+    const pending = session.pending.map(item => ({...item}));
+    const pool = [0,1,2,3].map(i => current * 4 + i);
+    const questions = [];
+    let previous = state.previous, slot = state.slot;
+    while (pending.length) {
+      const available = pool.filter(i => !pending.some(item => item.target === i));
+      const ready = available.length ? pending.findIndex(item => !item.wait) : 0;
+      const target = ready >= 0 ? pending.splice(ready,1)[0].target :
+        (shuffle(available).find(i => i !== previous) ?? available[0]);
+      slot = shuffle([0,1,2,3].filter(i => i !== slot))[0];
+      questions.push(makeQuestion(target, questions.length % 2 === 1, slot));
+      previous = target;
+      for (const item of pending) item.wait = Math.max(0, item.wait - 1);
+    }
+    return {questions,step:0,answers:[]};
+  }
   function prepare() {
     const difficult = hard();
     const session = state.sessions[current];
     extra = null;
+    if (!reviewing && session.closing) return question();
     if (reviewing && !difficult.length) return stats(true);
     const regular = reviewing ? null : session.questions[session.step];
     if (regular && session.answers.length > session.step) return question();
@@ -160,12 +185,14 @@ const course = (() => {
   }
   function question() {
     show('exam');
-    const {questions,step,answers} = extra || state.sessions[current];
+    const session = state.sessions[current];
+    const closing = !reviewing && session?.closing;
+    const {questions,step,answers} = extra || closing || session;
     const q = questions[step];
     const selected = answers[step];
     const answered = selected !== undefined;
-    el('testTitle').textContent = extra ? 'Повторение' : 'Урок ' + (current+1);
-    el('count').textContent = extra ? (state.errors[q.target] ? Math.min(3,state.runs[q.target])+' / 3' : 'Разминка') : (step+1) + ' / 12';
+    el('testTitle').textContent = closing ? 'Закрепление' : extra ? 'Повторение' : 'Урок ' + (current+1);
+    el('count').textContent = extra ? (state.errors[q.target] ? Math.min(3,state.runs[q.target])+' / 3' : 'Разминка') : (step+1) + ' / ' + questions.length;
     el('track').innerHTML = questions.map((item,i) =>
       '<i class="' + (i < answers.length ? answers[i] === item.target ? 'right' : 'wrong' : i === step ? 'now' : '') + '"></i>').join('');
     el('instruction').textContent = q.reverse ? 'Выбери букву' : 'Как называется буква?';
@@ -185,6 +212,7 @@ const course = (() => {
       button.onclick = () => {
         if (answers.length !== step) return;
         answers.push(index);
+        if (!reviewing && !closing) recordRetry(session, q.target, index !== q.target);
         if (extra && !reviewing) state.sessions[current].practiced = true;
         touchDay(state);
         state.turn++;
@@ -214,19 +242,27 @@ const course = (() => {
       }
     }
     el('advance').disabled = !answered;
-    el('advance').textContent = step === 11 ? 'Результат' : reviewing && !hard().length ? 'Готово' : 'Дальше';
+    const finalStep = !extra && step === questions.length - 1;
+    el('advance').textContent = finalStep ? (!closing && session.pending.length ? 'К закреплению' : 'Результат') :
+      reviewing && !hard().length ? 'Готово' : 'Дальше';
   }
   el('advance').onclick = () => {
     if (extra) return prepare();
     const session = state.sessions[current];
-    if (session.answers.length !== session.step+1) return;
-    if (session.step < 11) {
+    const part = session.closing || session;
+    if (part.answers.length !== part.step+1) return;
+    if (part.step < part.questions.length - 1) {
       delete session.practiced;
-      session.step++;
+      part.step++;
       save();
       prepare();
       el('answers').firstChild.focus({preventScroll:true});
       return;
+    }
+    if (!session.closing && session.pending.length) {
+      session.closing = closingReview(session);
+      save();
+      return question();
     }
     const score = session.questions.filter((q,i) => q.target === session.answers[i]).length;
     state.best[current] = Math.max(state.best[current] ?? 0,score);

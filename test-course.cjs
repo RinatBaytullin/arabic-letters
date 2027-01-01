@@ -38,6 +38,12 @@ async function finish(score,start=0){
   if(k===6&&score===9)await shot('reverse');
   await p.evaluate(()=>document.querySelector('#advance').click());
  }
+ for(let n=0;await p.isVisible('#exam');n++){
+  assert.ok(n<6);
+  assert.equal(await p.textContent('#testTitle'),'Закрепление');
+  await answer(true);
+  await p.click('#advance');
+ }
  assert.equal(await p.textContent('#score'),score+' / 12');
 }
 assert.equal(await p.locator('.lesson:disabled').count(),6);

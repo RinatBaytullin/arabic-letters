@@ -71,24 +71,25 @@ function restoreCourse(raw) {
     }
   }
 
-  function cleanSession(s, i) {
+  function cleanSession(s, i, closing = false) {
     if (!s || typeof s !== 'object') return null;
 
     const hasOffset = typeof s.offset === 'number' && Number.isSafeInteger(s.offset) && s.offset >= 0 && s.offset <= 3;
     const hasQuestions = Array.isArray(s.questions);
     const hasStep = typeof s.step === 'number' && Number.isSafeInteger(s.step) && s.step >= 0 && s.step <= 11;
 
-    if (hasOffset && !hasQuestions && s.step === undefined) {
+    if (!closing && hasOffset && !hasQuestions && s.step === undefined) {
       return { offset: s.offset };
     }
 
-    if (!hasQuestions || !hasStep || s.questions.length !== 12) return null;
+    if (!hasQuestions || !hasStep || s.step >= s.questions.length) return null;
+    if (closing ? s.questions.length > 6 : s.questions.length !== 12) return null;
 
     const minTarget = i * 4;
     const maxTarget = i * 4 + 3;
     const questions = [];
 
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < s.questions.length; k++) {
       const q = s.questions[k];
       if (!q || typeof q !== 'object') return null;
       if (typeof q.target !== 'number' || !Number.isSafeInteger(q.target) || q.target < minTarget || q.target > maxTarget) return null;
@@ -126,6 +127,31 @@ function restoreCourse(raw) {
       step: s.step,
       answers: Array.from(s.answers)
     };
+    if (closing) return validSession;
+    const pending = [];
+    if (Array.isArray(s.pending)) {
+      for (const item of s.pending) {
+        if (Number.isInteger(item?.target) && item.target >= minTarget && item.target <= maxTarget &&
+            [0,1,2].includes(item.wait) && !pending.some(p => p.target === item.target)) {
+          pending.push({target:item.target, wait:item.wait});
+        }
+      }
+    } else {
+      // Older attempts have scored answers but no per-test retry queue.
+      for (let j = s.answers.length - 1; j >= 0; j--) {
+        const target = questions[j].target;
+        if (due[target] && s.answers[j] !== target && !pending.some(p => p.target === target)) {
+          pending.unshift({target, wait:Math.max(0, 3 - s.answers.length + j)});
+        }
+      }
+    }
+    validSession.pending = pending;
+    if (s.answers.length === 12 && pending.length) {
+      const restored = cleanSession(s.closing, i, true);
+      if (restored && pending.every(p => restored.questions.some(q => q.target === p.target))) {
+        validSession.closing = restored;
+      }
+    }
 
     if (s.practiced === true) validSession.practiced = true;
     if (hasOffset) {
