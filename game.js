@@ -10,6 +10,7 @@ function createWordGame(el, saveRound) {
   const undoBtn = el('undo');
   const hintBtn = el('hint');
   const gameNextBtn = el('gameNext');
+  const replay = el('gameReplay');
 
   let start, step, target, bank, moves;
 
@@ -18,7 +19,9 @@ function createWordGame(el, saveRound) {
   }
 
   function loadWord(filled = 0) {
+    voice.stop();
     const index = (start + step) % words.length;
+    replay.onclick = () => voice.playWord(index);
     target = Array.from(words[index].word);
     bank = shuffle(target);
     if (bank.join('') === target.join('')) bank.push(bank.shift());
@@ -47,7 +50,7 @@ function createWordGame(el, saveRound) {
     el('builder').classList.toggle('solved', solved);
     undoBtn.disabled = !moves.length;
     hintBtn.hidden = undoBtn.hidden = solved;
-    gameNextBtn.hidden = !solved;
+    replay.hidden = gameNextBtn.hidden = !solved;
     assembled.textContent = moves.map(i => bank[i]).join('');
     gameMessage.textContent = moves.length ? 'Выбери следующую букву' : 'Собирай слово справа налево';
     if (solved) {
@@ -80,6 +83,7 @@ function createWordGame(el, saveRound) {
     }
     moves.push(i);
     render();
+    if (moves.length === target.length) voice.playWord((start + step) % words.length);
   }
 
   undoBtn.onclick = () => {

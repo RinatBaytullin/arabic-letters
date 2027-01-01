@@ -368,8 +368,11 @@ const course = (() => {
     const reveal = el('wordCard').getAttribute('aria-pressed') === 'false';
     el('translation').textContent = reveal ? words[state.word].translation : 'Показать перевод';
     el('wordCard').setAttribute('aria-pressed',String(reveal));
+    if (reveal) voice.playWord(state.word);
+    else voice.stop();
     activity();
   };
+  el('wordReplay').onclick = () => voice.playWord(state.word);
   el('wordsBtn').onclick = () => word(0);
   const startGame = createWordGame(el, round => {
     state.round = round;

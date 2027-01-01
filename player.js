@@ -36,21 +36,35 @@ const voice = (() => {
   }
 
   function play(index, onEnd, onError) {
+    if (!Number.isInteger(index) || index < 0 || index >= letters.length) return;
+    playSource(window.alifAudio?.[index] || track('audio/', index), onEnd, onError);
+  }
+
+  function track(folder, index) {
+    return folder + String(index + 1).padStart(2, '0') + '.wav';
+  }
+
+  let noticeTimer;
+  function playWord(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= words.length) return;
+    const notice = document.getElementById('voiceNotice');
+    notice.hidden = true;
+    playSource(window.alifWords?.[index] || track('audio/words/', index), null, () => {
+      notice.textContent = 'Не удалось воспроизвести слово. Нажмите «Повтор».';
+      notice.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => notice.hidden = true, 2800);
+    });
+  }
+
+  function playSource(src, onEnd, onError) {
     if (isMuted) return;
-    if (typeof index !== 'number' || index < 0 || index > 27) return;
 
     stop();
 
     const playId = ++currentPlayId;
     currentOnEnd = typeof onEnd === 'function' ? onEnd : null;
     currentOnError = typeof onError === 'function' ? onError : null;
-
-    let src = '';
-    if (typeof window !== 'undefined' && window.alifAudio && window.alifAudio[index]) {
-      src = window.alifAudio[index];
-    } else {
-      src = 'audio/' + String(index + 1).padStart(2, '0') + '.wav';
-    }
 
     audio.src = src;
 
@@ -79,6 +93,7 @@ const voice = (() => {
       return isMuted;
     },
     play,
+    playWord,
     stop,
     toggle
   };

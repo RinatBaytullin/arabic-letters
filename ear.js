@@ -7,6 +7,14 @@
   const train = el('trainEar');
   const next = el('earNext');
   const options = el('earOptions');
+  const toggles = [el('soundToggle')];
+  for (const screen of ['vocabulary', 'builder']) {
+    const toggle = el('soundToggle').cloneNode(true);
+    toggle.id = screen + 'Mute';
+    toggle.className = 'wordMute';
+    el(screen).querySelector('.bar').append(toggle);
+    toggles.push(toggle);
+  }
   let playing = false, timer, targets, step, score;
 
   function stop() {
@@ -22,18 +30,21 @@
       button.textContent = voice.muted ? 'Включить звук' : 'Выключить звук';
     }
     all.disabled = train.disabled = el('replay').disabled = voice.muted;
-    const toggle = el('soundToggle');
-    toggle.classList.toggle('muted', voice.muted);
-    toggle.title = el('cardMute').textContent;
-    toggle.setAttribute('aria-label', toggle.title);
+    el('wordReplay').disabled = el('gameReplay').disabled = voice.muted;
+    for (const toggle of toggles) {
+      toggle.classList.toggle('muted', voice.muted);
+      toggle.title = el('cardMute').textContent;
+      toggle.setAttribute('aria-label', toggle.title);
+    }
     el('voiceNotice').hidden = true;
   }
-  el('soundToggle').onclick = el('muteVoice').onclick = el('cardMute').onclick = () => {
+  function toggleSound() {
     stop();
     voice.toggle();
     updateMute();
     el('soundError').textContent = '';
-  };
+  }
+  for (const button of [...toggles, el('muteVoice'), el('cardMute')]) button.onclick = toggleSound;
   updateMute();
   function display(i) {
     el('soundGlyph').textContent = letters[i].letter;

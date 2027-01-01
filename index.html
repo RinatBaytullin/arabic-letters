@@ -7,7 +7,7 @@
 <title>Алиф и друзья</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="school.css?v=3">
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css?v=2">
 <link rel="stylesheet" href="profiles.css">
 <link rel="stylesheet" href="sound.css?v=2">
 </head>
@@ -62,7 +62,10 @@
     <span id="parts" lang="ar" dir="rtl"></span>
     <span id="translation" aria-live="polite"></span>
   </button>
-  <button id="startGame"><span aria-hidden="true">★</span> Собери слово</button>
+  <div class="wordPractice">
+    <button id="wordReplay" aria-label="Повторить слово">▶ Повтор</button>
+    <button id="startGame"><span aria-hidden="true">★</span> Собери слово</button>
+  </div>
   <div class="wordActions"><button id="wordPrev">← Назад</button><button id="wordNext" class="primary">Дальше →</button></div>
 </div>
 <div id="builder" hidden>
@@ -81,6 +84,7 @@
   <div id="gameTools">
     <button id="undo">↶ Отменить</button>
     <button id="hint">Подсказка</button>
+    <button id="gameReplay" aria-label="Повторить слово" hidden>▶ Повтор</button>
     <button id="gameNext" class="primary"></button>
   </div>
 </div>
@@ -201,9 +205,9 @@
 <script src="quiz.js?v=3"></script>
 <script src="progress.js?v=7"></script>
 <script src="profiles.js"></script>
-<script src="player.js"></script>
+<script src="player.js?v=2"></script>
 <script src="app.js?v=9"></script>
-<script src="game.js"></script>
-<script src="school.js?v=8"></script>
-<script src="ear.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="school.js?v=9"></script>
+<script src="ear.js?v=3"></script>
 </body></html>
