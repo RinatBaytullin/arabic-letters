@@ -31,6 +31,7 @@ const viewports = [
       window.__audioPlays = [];
       const originalPlay = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
+        window.__audio = this;
         this.onplaying = () => window.__audioPlays.push(this.src);
         return originalPlay.call(this);
       };
@@ -113,6 +114,23 @@ const viewports = [
     await fit();
     await play('#card');
     await play('#replay');
+    await page.tap('#soundToggle');
+    assert.strictEqual(await page.evaluate(() => voice.muted), true);
+    assert.strictEqual(await page.isDisabled('#replay'), true);
+
+    const playsBefore = await page.evaluate(() => window.__audioPlays.length);
+    await page.tap('#card');
+    await page.tap('#card');
+    assert.ok(await page.evaluate(() => __audio.paused));
+    const playsAfter = await page.evaluate(() => window.__audioPlays.length);
+    assert.strictEqual(playsAfter, playsBefore);
+
+    await page.tap('#soundToggle');
+    assert.strictEqual(await page.evaluate(() => voice.muted), false);
+
+    await play('#replay');
+
+    assert.strictEqual(await page.evaluate(() => document.getElementById('card').classList.contains('flipped')), true);
     assert.ok(await page.locator('#card.flipped').count());
     await fit();
     await page.tap('#toHome');

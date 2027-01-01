@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="school.css?v=3">
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="profiles.css">
-<link rel="stylesheet" href="sound.css">
+<link rel="stylesheet" href="sound.css?v=2">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -119,8 +119,14 @@
 <path fill="ivory" d="M10 17Q18 17 23 23V36Q17 31 10 31ZM38 17Q30 17 25 23V36Q31 31 38 31Z"/>
 <path fill="none" stroke="#ffdb8d" stroke-width="1.5" d="M7 21V34Q17 34 24 39Q31 34 41 34V21"/>
 </svg>
-<strong>Алиф и друзья</strong>
-<button id="replay" aria-label="Послушать букву" title="Послушать букву"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<button id="replay" aria-label="Повторить букву" title="Повторить букву"><span aria-hidden="true">▶</span><span>Повтор</span></button>
+<button id="soundToggle" aria-label="Выключить звук" title="Выключить звук">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3z"/>
+    <path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+    <path class="silent" d="M16 9l6 6m0-6-6 6"/>
+  </svg>
+</button>
 <button id="helpBtn" aria-label="Как заниматься">?</button>
 </header>
 <section>
@@ -148,7 +154,7 @@
 </main>
 <dialog id="alphabet" aria-label="Все буквы"><header><h2>Все буквы</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header><div id="grid" dir="rtl"></div></dialog>
 <dialog id="help" aria-label="Как заниматься"><header><h2>Как заниматься</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header>
-<p>Назовите букву и нажмите на карточку, чтобы услышать её. Кнопка с динамиком повторяет запись. На компьютере можно навести мышь на букву.</p>
+<p>Назовите букву и нажмите на карточку, чтобы услышать её. Кнопка «▶» повторяет запись. Динамик рядом с «?» выключает и включает звук. На компьютере можно навести мышь на букву.</p>
 <button id="cardMute"></button>
 <p>На обороте видно, как буква соединяется с соседними. Арабский текст читают справа налево.</p>
 <p>Листайте влево и вправо или пользуйтесь стрелками. После четырёх карточек нажмите «К тесту». Для зачёта нужно ответить верно на 10 из 12 вопросов.</p>
@@ -196,8 +202,8 @@
 <script src="progress.js?v=7"></script>
 <script src="profiles.js"></script>
 <script src="player.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script src="game.js"></script>
 <script src="school.js?v=8"></script>
-<script src="ear.js"></script>
+<script src="ear.js?v=2"></script>
 </body></html>

@@ -1,17 +1,17 @@
 #school #soundBtn,#school #alphabetBtn {padding:0 10px;font-size:14px;min-height:42px}
 #school #soundBtn {background:#104c43;color:white;margin:0 6px}
 #study #glyph {pointer-events:auto}
-#replay,#cardMute,#soundPanel button {
+#replay,#soundToggle,#cardMute,#soundPanel button {
   background:white;color:var(--text-color);border:0;border-radius:15px;
   cursor:pointer;touch-action:manipulation;font:600 16px var(--font-system);
   min-height:46px;box-shadow:0 3px 10px #104c4309
 }
-#replay,#soundPanel #soundClose {
+#soundToggle,#soundPanel #soundClose {
   display:grid;place-items:center;min-height:0;width:42px;height:42px;
   flex:none;border-radius:50%;font-size:26px
 }
-#replay {margin:0 6px;background:#ffdd99}
-#replay svg {display:block;width:23px;height:23px}
+#soundToggle {margin:0 6px;background:#ffdd99}
+#soundToggle svg {display:block;width:23px;height:23px}
 #cardMute {width:100%}
 #soundPanel {padding:clamp(12px,4vw,22px);max-height:96dvh}
 #soundPanel header {margin-bottom:10px}
@@ -25,7 +25,7 @@
 #soundPanel #trainEar,#soundPanel #hearAgain {background:#ffdf9c}
 #soundPanel #muteVoice {background:transparent;box-shadow:none;font-size:14px}
 #soundPanel button:disabled,#replay:disabled {opacity:.5;cursor:default}
-#soundPanel button:active:not(:disabled),#replay:active {transform:scale(.97)}
+#soundPanel button:active:not(:disabled),#replay:active,#soundToggle:active {transform:scale(.97)}
 .earTitle {display:flex;align-items:center;justify-content:space-between}
 #earOptions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #earOptions button {font:clamp(42px,8.5dvh,68px)/1.35 var(--font-arabic);height:clamp(64px,12.5dvh,108px)}
@@ -40,13 +40,12 @@
   #home .brand>svg {display:none}
   #home .brand strong,#study header strong {margin-left:0;font-size:16px}
   #school #soundBtn,#school #alphabetBtn {padding:0 7px;font-size:13px}
-  #replay {width:38px;height:38px}
+  #soundToggle {width:38px;height:38px}
   #study header strong {margin:auto}
 }
 @media(max-width:345px),(max-height:540px) and (max-width:600px){
   #home .brand strong {font-size:14px}
   #study header strong {display:none}
-  #replay {margin-left:auto}
 }
 @media(max-height:500px){
   #soundPanel {padding:10px 14px;max-width:560px}
@@ -59,11 +58,23 @@
   #soundName {font-size:16px}
   #soundGlyph {font-size:74px}
   #soundPanel button:not([lang]) {font-size:14px}
-  #replay {height:32px;width:34px}
+  #soundToggle {height:32px;width:34px}
 }
 @media(max-height:360px) {
   #soundPanel {padding-block:6px}
   #soundPanel header {margin-bottom:0}
   #earGame {gap:4px}
   #soundPanel #earNext,#soundPanel #hearAgain {min-height:40px}
+}
+
+#soundToggle .silent,#soundToggle.muted .waves {display:none}
+#soundToggle.muted .silent {display:block}
+#soundToggle.muted {background:#fff;color:#96331b;box-shadow:inset 0 0 0 1px #e4b7a3}
+#replay {min-height:0;height:100%;margin-left:auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:14px}
+#replay span:first-child {font-size:13px}
+@media(min-width:500px) and (max-height:540px){
+  #replay span:last-child {display:none}
+  #replay {width:34px;height:34px;padding:0}
+  #study header .leave {padding-inline:6px}
+  #soundToggle {margin:0 3px}
 }

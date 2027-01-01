@@ -7,9 +7,9 @@ const css = ['style.css','school.css','game.css','profiles.css','sound.css'].map
   .replace('NotoNaskhArabic.ttf', embed('NotoNaskhArabic.ttf','font/ttf'))
   .replaceAll('corner.svg', embed('corner.svg','image/svg+xml'));
 const html = read('index.html')
+  .replace(/\?v=\d+(?=")/g, '')
   .replace('<link rel="stylesheet" href="sound.css">', '')
   .replace('<script src="player.js">', () => '<script>window.alifAudio='+JSON.stringify(tracks)+'</script><script src="player.js">')
-  .replace(/\?v=\d+(?=")/g, '')
   .replace('<link rel="stylesheet" href="profiles.css">', '')
   .replace('<link rel="stylesheet" href="game.css">', '')
   .replace('<link rel="stylesheet" href="school.css">', '')

@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (voice.muted || study.hidden) return;
     notice.hidden = true;
     voice.play(index, null, () => {
-      notice.textContent = 'Не удалось включить звук. Нажмите на динамик ещё раз.';
+      notice.textContent = 'Не удалось включить звук. Нажмите «▶» ещё раз.';
       notice.hidden = false;
       clearTimeout(noticeTimer);
       noticeTimer = setTimeout(() => notice.hidden = true, 2800);

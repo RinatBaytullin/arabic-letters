@@ -22,9 +22,13 @@
       button.textContent = voice.muted ? 'Включить звук' : 'Выключить звук';
     }
     all.disabled = train.disabled = el('replay').disabled = voice.muted;
-    el('replay').title = voice.muted ? 'Звук выключен' : 'Послушать букву';
+    const toggle = el('soundToggle');
+    toggle.classList.toggle('muted', voice.muted);
+    toggle.title = el('cardMute').textContent;
+    toggle.setAttribute('aria-label', toggle.title);
+    el('voiceNotice').hidden = true;
   }
-  el('muteVoice').onclick = el('cardMute').onclick = () => {
+  el('soundToggle').onclick = el('muteVoice').onclick = el('cardMute').onclick = () => {
     stop();
     voice.toggle();
     updateMute();
