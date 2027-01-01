@@ -1,0 +1,69 @@
+#school #soundBtn,#school #alphabetBtn {padding:0 10px;font-size:14px;min-height:42px}
+#school #soundBtn {background:#104c43;color:white;margin:0 6px}
+#study #glyph {pointer-events:auto}
+#replay,#cardMute,#soundPanel button {
+  background:white;color:var(--text-color);border:0;border-radius:15px;
+  cursor:pointer;touch-action:manipulation;font:600 16px var(--font-system);
+  min-height:46px;box-shadow:0 3px 10px #104c4309
+}
+#replay,#soundPanel #soundClose {
+  display:grid;place-items:center;min-height:0;width:42px;height:42px;
+  flex:none;border-radius:50%;font-size:26px
+}
+#replay {margin:0 6px;background:#ffdd99}
+#replay svg {display:block;width:23px;height:23px}
+#cardMute {width:100%}
+#soundPanel {padding:clamp(12px,4vw,22px);max-height:96dvh}
+#soundPanel header {margin-bottom:10px}
+#soundMenu,#earGame {display:grid;gap:10px}
+.soundFace {display:grid;justify-items:center;align-content:center;gap:5px;background:#fffdf7;
+  padding:12px;border-radius:20px;box-shadow:inset 0 0 0 1px #e9deca}
+#soundCount,#earStep {font:600 14px var(--font-system);color:#47685d}
+#soundGlyph {font:clamp(86px,16dvh,132px)/1.35 var(--font-arabic)}
+#soundName {font-size:21px}
+#soundPanel #playAll,#soundPanel #earNext {background:#104c43;color:white}
+#soundPanel #trainEar,#soundPanel #hearAgain {background:#ffdf9c}
+#soundPanel #muteVoice {background:transparent;box-shadow:none;font-size:14px}
+#soundPanel button:disabled,#replay:disabled {opacity:.5;cursor:default}
+#soundPanel button:active:not(:disabled),#replay:active {transform:scale(.97)}
+.earTitle {display:flex;align-items:center;justify-content:space-between}
+#earOptions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#earOptions button {font:clamp(42px,8.5dvh,68px)/1.35 var(--font-arabic);height:clamp(64px,12.5dvh,108px)}
+#earOptions .correct,#earOptions .incorrect {opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+#earOptions .correct {background:#d7f2db;color:#106345}
+#earOptions .incorrect {background:#ffe5da;color:#993821}
+#earFeedback,#soundError {font:600 15px var(--font-system);text-align:center}
+#earFeedback {min-height:2.5em;display:grid;place-items:center}
+#soundError {color:#96331b}
+#voiceNotice {position:fixed;bottom:15%;background:#104c43;color:white;padding:12px;border-radius:14px;max-width:90%;z-index:20}
+@media(max-width:399px),(max-height:540px) and (max-width:740px){
+  #home .brand>svg {display:none}
+  #home .brand strong,#study header strong {margin-left:0;font-size:16px}
+  #school #soundBtn,#school #alphabetBtn {padding:0 7px;font-size:13px}
+  #replay {width:38px;height:38px}
+  #study header strong {margin:auto}
+}
+@media(max-width:345px),(max-height:540px) and (max-width:600px){
+  #home .brand strong {font-size:14px}
+  #study header strong {display:none}
+  #replay {margin-left:auto}
+}
+@media(max-height:500px){
+  #soundPanel {padding:10px 14px;max-width:560px}
+  #soundPanel header {margin-bottom:4px}
+  #earGame,#soundMenu {gap:6px}
+  #earOptions {grid-template-columns:repeat(4,1fr);gap:6px}
+  #earFeedback {min-height:20px;font-size:14px}
+  #soundMenu {grid-template-columns:2fr 3fr}
+  .soundFace {grid-row:span 3;padding:6px;gap:0}
+  #soundName {font-size:16px}
+  #soundGlyph {font-size:74px}
+  #soundPanel button:not([lang]) {font-size:14px}
+  #replay {height:32px;width:34px}
+}
+@media(max-height:360px) {
+  #soundPanel {padding-block:6px}
+  #soundPanel header {margin-bottom:0}
+  #earGame {gap:4px}
+  #soundPanel #earNext,#soundPanel #hearAgain {min-height:40px}
+}

@@ -15,6 +15,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const grid = document.getElementById('grid');
 
   const total = letters.length;
+  const replay = document.getElementById('replay');
+  const notice = document.getElementById('voiceNotice');
+  let noticeTimer;
+  function speak(index) {
+    if (voice.muted || study.hidden) return;
+    notice.hidden = true;
+    voice.play(index, null, () => {
+      notice.textContent = 'Не удалось включить звук. Нажмите на динамик ещё раз.';
+      notice.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => notice.hidden = true, 2800);
+    });
+  }
+  replay.onclick = () => speak(currentIndex);
+  function hover(event, index) {
+    if (event.pointerType === 'mouse' && !document.hidden) speak(index);
+  }
+  glyph.onpointerenter = e => hover(e,currentIndex);
 
   let currentIndex = loadIndex();
   let lesson = null;
@@ -63,17 +81,20 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.lang = 'ar';
       btn.dir = 'rtl';
       btn.textContent = item.letter;
+      btn.onpointerenter = e => hover(e,index);
       btn.addEventListener('click', () => {
         currentIndex = index;
         saveIndex(currentIndex);
         render();
         alphabetDialog.close();
+        speak(index);
       });
       grid.appendChild(btn);
     });
   }
 
   function render() {
+    voice.stop();
     const item = letters[currentIndex];
     card.classList.remove('flipped');
     card.querySelector('.front').ariaHidden = 'false';
@@ -97,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
     formItems.forEach(form => {
       const div = document.createElement('div');
       div.innerHTML = `<b lang="ar" dir="rtl">${form.text}</b><small>${form.label}</small>`;
+      div.firstChild.onpointerenter = e => hover(e,currentIndex);
       forms.appendChild(div);
     });
     note.textContent = isNonConnecting ? 'Не соединяется со следующей буквой' : '';
@@ -136,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   }
   function flipCard() {
+    speak(currentIndex);
     course.activity();
     const flipped = card.classList.toggle('flipped');
     card.querySelector('.front').ariaHidden = String(flipped);

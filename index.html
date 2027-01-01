@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="school.css?v=3">
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="profiles.css">
+<link rel="stylesheet" href="sound.css">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -26,7 +27,7 @@
 </defs></svg>
 <main id="school">
 <div id="home">
-  <div class="brand"><strong>Алиф и друзья</strong><button id="alphabetBtn">Алфавит</button></div>
+  <div class="brand"><strong>Алиф и друзья</strong><button id="soundBtn" aria-haspopup="dialog">Слушать</button><button id="alphabetBtn">Алфавит</button></div>
   <div class="heading">
     <h1>Уроки</h1><span id="completed"></span>
     <button id="profileBtn" aria-haspopup="dialog" title="Сменить профиль"><span id="avatar"></span><b id="childName" dir="auto"></b><span aria-hidden="true">⌄</span></button>
@@ -119,6 +120,7 @@
 <path fill="none" stroke="#ffdb8d" stroke-width="1.5" d="M7 21V34Q17 34 24 39Q31 34 41 34V21"/>
 </svg>
 <strong>Алиф и друзья</strong>
+<button id="replay" aria-label="Послушать букву" title="Послушать букву"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 <button id="helpBtn" aria-label="Как заниматься">?</button>
 </header>
 <section>
@@ -146,7 +148,8 @@
 </main>
 <dialog id="alphabet" aria-label="Все буквы"><header><h2>Все буквы</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header><div id="grid" dir="rtl"></div></dialog>
 <dialog id="help" aria-label="Как заниматься"><header><h2>Как заниматься</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header>
-<p>Посмотрите на букву и попробуйте назвать её. Нажмите на карточку, чтобы проверить себя.</p>
+<p>Назовите букву и нажмите на карточку, чтобы услышать её. Кнопка с динамиком повторяет запись. На компьютере можно навести мышь на букву.</p>
+<button id="cardMute"></button>
 <p>На обороте видно, как буква соединяется с соседними. Арабский текст читают справа налево.</p>
 <p>Листайте влево и вправо или пользуйтесь стрелками. После четырёх карточек нажмите «К тесту». Для зачёта нужно ответить верно на 10 из 12 вопросов.</p>
 <p>На главной странице кнопка «Алфавит» открывает все буквы для свободного изучения.</p>
@@ -166,11 +169,35 @@
     <div class="profileActions"><button type="button" id="cancelEdit">Отмена</button><button type="submit">Сохранить</button></div>
   </form>
 </dialog>
+<dialog id="soundPanel" aria-label="Слушать буквы">
+  <header><h2>Слушать буквы</h2><button id="soundClose" aria-label="Закрыть">×</button></header>
+  <div id="soundMenu">
+    <div class="soundFace">
+      <span id="soundCount"></span>
+      <span id="soundGlyph" lang="ar" dir="rtl"></span>
+      <strong id="soundName"></strong>
+    </div>
+    <button id="playAll">Слушать весь алфавит</button>
+    <button id="trainEar">Послушай и найди букву</button>
+    <button id="muteVoice"></button>
+  </div>
+  <div id="earGame" hidden>
+    <div class="earTitle"><strong>Найди букву</strong><span id="earStep"></span></div>
+    <button id="hearAgain">Слушать ещё раз</button>
+    <div id="earOptions"></div>
+    <div id="earFeedback" role="status"></div>
+    <button id="earNext">Дальше →</button>
+  </div>
+  <div id="soundError" role="alert"></div>
+</dialog>
+<div id="voiceNotice" role="status" hidden></div>
 <script src="data.js?v=2"></script>
 <script src="quiz.js?v=3"></script>
 <script src="progress.js?v=7"></script>
 <script src="profiles.js"></script>
-<script src="app.js?v=6"></script>
+<script src="player.js"></script>
+<script src="app.js?v=7"></script>
 <script src="game.js"></script>
-<script src="school.js?v=7"></script>
+<script src="school.js?v=8"></script>
+<script src="ear.js"></script>
 </body></html>

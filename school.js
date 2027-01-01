@@ -62,6 +62,8 @@ const course = (() => {
   });
 
   function show(id) {
+    voice.stop();
+    if (el('soundPanel').open) el('soundPanel').close();
     el('school').hidden = id === 'study';
     for (const screen of ['study','home','exam','result','stats','vocabulary','builder']) el(screen).hidden = screen !== id;
   }
