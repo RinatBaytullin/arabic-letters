@@ -25,7 +25,7 @@ const letters = [
   { letter: 'م', name: 'Мим', initial: 'مـ', medial: 'ـمـ', final: 'ـم' },
   { letter: 'ن', name: 'Нун', initial: 'نـ', medial: 'ـنـ', final: 'ـن' },
   { letter: 'ه', name: 'Ха лёгкая', initial: 'هـ', medial: 'ـهـ', final: 'ـه' },
-  { letter: 'و', name: 'Вав', initial: 'و', medial: 'ـو', final: 'ـو' },
+  { letter: 'و', name: 'Уау', initial: 'و', medial: 'ـو', final: 'ـو' },
   { letter: 'ي', name: 'Йа', initial: 'يـ', medial: 'ـيـ', final: 'ـي' }
 ];
 

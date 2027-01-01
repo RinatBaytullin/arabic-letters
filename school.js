@@ -130,7 +130,26 @@ const course = (() => {
     node.dir = arabic ? 'rtl' : 'ltr';
     node.textContent = arabic ? letters[index].letter : letters[index].name;
   }
-  const hard = () => state.errors.flatMap((n,i) => n > 0 && state.runs[i] < 3 ? [i] : []);
+  const hard = () => state.errors.flatMap((n,i) => n > 0 && state.runs[i] < 3 ? [i] : [])
+    .sort((a,b) => state.errors[b] - state.errors[a] || a - b);
+
+  function recordAnswer(target, correct) {
+    state.turn++;
+    state.previous = target;
+    if (correct) {
+      state.runs[target]++;
+      state.due[target] = 0;
+    } else {
+      state.errors[target]++;
+      state.runs[target] = 0;
+      state.due[target] = state.turn + 2;
+    }
+    activity();
+  }
+  function earAnswer(target, correct) {
+    recordAnswer(target, correct);
+    el('hardCount').textContent = hard().length || '';
+  }
   // Only count intervening questions in this attempt, even if another lesson is opened.
   function recordRetry(session, target, wrong) {
     session.pending = session.pending.filter(item => item.target !== target);
@@ -163,7 +182,8 @@ const course = (() => {
     if (reviewing && !difficult.length) return stats(true);
     const regular = reviewing ? null : session.questions[session.step];
     if (regular && session.answers.length > session.step) return question();
-    const ready = difficult.filter(i => state.due[i] && state.due[i] <= state.turn)
+    // Listening covers the whole alphabet. Do not introduce future letters in a lesson.
+    const ready = difficult.filter(i => (reviewing || i < (current+1)*4) && state.due[i] && state.due[i] <= state.turn)
       .sort((a,b) => state.due[a] - state.due[b]);
     let target = ready[0];
     // Let a scored question through only while the oldest retry can still wait.
@@ -216,19 +236,8 @@ const course = (() => {
         answers.push(index);
         if (!reviewing && !closing) recordRetry(session, q.target, index !== q.target);
         if (extra && !reviewing) state.sessions[current].practiced = true;
-        touchDay(state);
-        state.turn++;
         state.slot = q.options.indexOf(q.target);
-        state.previous = q.target;
-        if (index !== q.target) {
-          state.errors[q.target]++;
-          state.runs[q.target] = 0;
-          state.due[q.target] = state.turn + 2;
-        } else {
-          state.runs[q.target]++;
-          state.due[q.target] = 0;
-        }
-        save();
+        recordAnswer(q.target, index === q.target);
         question();
         el('advance').focus({preventScroll:true});
       };
@@ -390,5 +399,5 @@ const course = (() => {
   el('alphabetBtn').onclick = () => cards(null);
   el('home').querySelector('.brand').prepend(el('study').querySelector('header > svg').cloneNode(true));
   home();
-  return {test,saveCard,activity,alphabetKey};
+  return {test,saveCard,activity,alphabetKey,earAnswer};
 })();

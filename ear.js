@@ -100,7 +100,9 @@
         for (const item of options.children) item.disabled = true;
         el('earFeedback').textContent = (correct ? 'Верно! ' : 'Правильный ответ — ') + letters[target].name;
         next.disabled = false;
-        course.activity();
+        course.earAnswer(target, correct);
+        // Keep eight questions. Late mistakes stay in the profile's review list.
+        if (!correct && step + 3 < targets.length) targets[step + 3] = target;
       };
       return btn;
     }));

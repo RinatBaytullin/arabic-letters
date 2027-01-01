@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const url=process.argv[2]||require('node:url').pathToFileURL(path.resolve('index.html')).href;
 const key='arabic.course.v1';
 const settings={viewport:{width:360,height:640},isMobile:true,hasTouch:true,timezoneId:'Asia/Yekaterinburg',reducedMotion:'reduce'};
-const names='Алиф|Ба|Та|Са|Джим|Ха|Хо|Даль|Заль|Ра|Зайн|Син|Шин|Сод|Дод|То|Зо|Айн|Гайн|Фа|Каф|Кяф|Лям|Мим|Нун|Ха лёгкая|Вав|Йа'.split('|');
+const names='Алиф|Ба|Та|Са|Джим|Ха|Хо|Даль|Заль|Ра|Зайн|Син|Шин|Сод|Дод|То|Зо|Айн|Гайн|Фа|Каф|Кяф|Лям|Мим|Нун|Ха лёгкая|Уау|Йа'.split('|');
 const reference=[...'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'].map((letter,i)=>{
  const initial=letter+('ادذرزو'.includes(letter)?'':'ـ');
  return {letter,name:names[i],initial,medial:'ـ'+initial,final:'ـ'+letter};

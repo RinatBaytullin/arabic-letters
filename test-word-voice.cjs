@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
       window.started = [];
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function() {
-        const id = window.alifWords ? alifWords.indexOf(this.src) : Number(this.src.match(/words\/(\d+)\.wav$/)?.[1])-1;
+        const id = window.alifWords ? alifWords.indexOf(this.src) : Number(new URL(this.src).pathname.match(/words\/(\d+)\.wav$/)?.[1])-1;
         window.calls.push(id);
         window.clip = this;
         this.onplaying = () => window.started.push(id);

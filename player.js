@@ -49,7 +49,8 @@ const voice = (() => {
     if (!Number.isInteger(index) || index < 0 || index >= words.length) return;
     const notice = document.getElementById('voiceNotice');
     notice.hidden = true;
-    playSource(window.alifWords?.[index] || track('audio/words/', index), null, () => {
+    const src = window.alifWords?.[index] || track('audio/words/', index) + (index === 0 ? '?v=2' : '');
+    playSource(src, null, () => {
       notice.textContent = 'Не удалось воспроизвести слово. Нажмите «Повтор».';
       notice.hidden = false;
       clearTimeout(noticeTimer);
