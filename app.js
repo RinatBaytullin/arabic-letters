@@ -29,10 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   replay.onclick = () => speak(currentIndex);
-  function hover(event, index) {
-    if (event.pointerType === 'mouse' && !document.hidden) speak(index);
-  }
-  glyph.onpointerenter = e => hover(e,currentIndex);
 
   let currentIndex = loadIndex();
   let lesson = null;
@@ -81,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.lang = 'ar';
       btn.dir = 'rtl';
       btn.textContent = item.letter;
-      btn.onpointerenter = e => hover(e,index);
       btn.addEventListener('click', () => {
         currentIndex = index;
         saveIndex(currentIndex);
@@ -118,7 +113,6 @@ document.addEventListener('DOMContentLoaded', () => {
     formItems.forEach(form => {
       const div = document.createElement('div');
       div.innerHTML = `<b lang="ar" dir="rtl">${form.text}</b><small>${form.label}</small>`;
-      div.firstChild.onpointerenter = e => hover(e,currentIndex);
       forms.appendChild(div);
     });
     note.textContent = isNonConnecting ? 'Не соединяется со следующей буквой' : '';
@@ -158,9 +152,10 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   }
   function flipCard() {
-    speak(currentIndex);
     course.activity();
     const flipped = card.classList.toggle('flipped');
+    if (flipped) speak(currentIndex);
+    else voice.stop();
     card.querySelector('.front').ariaHidden = String(flipped);
     card.querySelector('.back').ariaHidden = String(!flipped);
   }

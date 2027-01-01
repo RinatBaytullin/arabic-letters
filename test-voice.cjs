@@ -29,8 +29,10 @@ const viewports = [
 
     await page.addInitScript(() => {
       window.__audioPlays = [];
+      window.__playCalls = 0;
       const originalPlay = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
+        window.__playCalls++;
         window.__audio = this;
         this.onplaying = () => window.__audioPlays.push(this.src);
         return originalPlay.call(this);
@@ -112,6 +114,15 @@ const viewports = [
     await page.tap('#soundClose');
     await page.tap('#alphabetBtn');
     await fit();
+    const calls = () => page.evaluate(() => __playCalls);
+    const before = await calls();
+    await play('#card');
+    assert.equal(await calls(), before + 1);
+    await page.tap('#card');
+    assert.equal(await calls(), before + 1);
+    assert.ok(await page.evaluate(() => __audio.paused));
+    await play('#replay');
+    assert.equal(await page.locator('#card.flipped').count(), 0);
     await play('#card');
     await play('#replay');
     await page.tap('#soundToggle');
